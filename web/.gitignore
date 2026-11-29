@@ -12,6 +12,11 @@ node_modules/
 
 # testing
 coverage/
+.turbo/
+.eslintcache
+playwright-report/
+test-results/
+blob-report/
 
 # next.js
 # sem barra no início: também ignora cache aninhado, como web/web/.next

@@ -2,6 +2,7 @@
 export const navLinks = [
   { href: "/", label: "Início" },
   { href: "/aldeias", label: "Aldeias" },
+  { href: "/noticias", label: "Notícias" },
   { href: "/cultura", label: "Cultura" },
   { href: "/projetos", label: "Projetos" },
   { href: "/artesanato", label: "Artesanato" },
@@ -13,7 +14,6 @@ export const navLinks = [
 /** Rodapé: o menu principal (menos Contato, que tem coluna própria) e Notícias. */
 export const footerLinks = [
   ...navLinks.filter((link) => link.href !== "/contato"),
-  { href: "/noticias", label: "Notícias" },
 ] as const;
 
 export const inamatyLinks = [

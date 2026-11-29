@@ -1,9 +1,56 @@
-# Editor e sistema (a raiz do repositório fica fora do .gitignore do Next)
+# Vale em qualquer pasta. O app fica em web/, mas estes padrões
+# também cobrem a raiz, que o .gitignore do Next não alcança.
+
+# Dependências
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js e build
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testes e cache
+coverage/
+.turbo/
+.eslintcache
+playwright-report/
+test-results/
+blob-report/
+
+# Segredos. O exemplo pode ir para o Git.
+.env*
+!.env.example
+*.pem
+
+# Vercel
+.vercel
+
+# Supabase CLI (estado local da máquina)
+supabase/.branches/
+supabase/.temp/
+
+# Editor e sistema
 .idea/
 *.iml
 .DS_Store
 Thumbs.db
+ehthumbs.db
 Desktop.ini
+
+# Cursor: cache local. As regras em .cursor/rules continuam no Git.
+**/.cursor/*
+!**/.cursor/rules/
+!**/.cursor/rules/**
 
 # Logs
 *.log
@@ -11,3 +58,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+
+# Scripts locais de checagem
+tmp-*
