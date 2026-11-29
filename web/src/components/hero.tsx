@@ -65,7 +65,7 @@ export function Hero({
     };
   }, [api, slides]);
 
-  function renderSlide(slide: HeroSlide, index = 0) {
+  function renderSlide(slide: HeroSlide, index = 0, withNav = false) {
     return (
       <section className="relative overflow-hidden rounded-xl bg-primary">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-green2 to-brown" />
@@ -89,7 +89,11 @@ export function Hero({
           }
         />
 
-        <div className="relative z-10 flex min-h-[260px] max-w-xl flex-col justify-center gap-3 px-6 py-10 text-primary-foreground md:min-h-[280px] md:px-10">
+        <div
+          className={`relative z-10 flex min-h-[260px] max-w-xl flex-col justify-center gap-3 py-10 pr-6 text-primary-foreground md:min-h-[280px] md:pr-10 ${
+            withNav ? "pl-16 md:pl-24" : "pl-6 md:pl-10"
+          }`}
+        >
           <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-90">
             {slide.eyebrow}
           </p>
@@ -120,7 +124,7 @@ export function Hero({
         <CarouselContent>
           {slides.map((slide, index) => (
             <CarouselItem key={index}>
-              {renderSlide(slide, index)}
+              {renderSlide(slide, index, true)}
             </CarouselItem>
           ))}
         </CarouselContent>

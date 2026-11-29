@@ -7,6 +7,9 @@ export const imageNames = [
   "aldeias_2",
   "aldeias_3",
   "aldeias_hero",
+  "carrossel_1",
+  "carrossel_2",
+  "carrossel_3",
   "contato_hero",
   "cultura_1",
   "cultura_2",
@@ -41,6 +44,6 @@ export const imageNames = [
 
 export type ImageName = (typeof imageNames)[number];
 
-export function staticImage(name: ImageName) {
+export function staticImage(name: string) {
   return `/images/${name}.jpg`;
 }
