@@ -1,4 +1,4 @@
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FieldDef } from "@/lib/admin/fields";
 import { aldeiaHref } from "@/lib/conteudo";
 import { eventoStatus, projetoStatus, statusLabel } from "@/lib/database";
@@ -10,7 +10,7 @@ export type Row = Record<string, unknown>;
 
 export type PrepareContext = {
   supabase: SupabaseClient;
-  user: User;
+  user: { id: string };
   data: Row;
   isNew: boolean;
 };

@@ -8,6 +8,7 @@ import {
   salvarNoticia,
 } from "@/app/admin/noticias/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { useAvisoDeFormulario } from "@/components/aviso";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
@@ -103,6 +104,7 @@ export function NoticiaForm({
   return (
     <div className="max-w-2xl">
       <form action={action}>
+        <FormPendingOverlay />
         <input type="hidden" name="id_noticia" value={noticia?.id_noticia ?? ""} />
         <FieldGroup>
           <Field data-invalid={Boolean(errors.titulo) || undefined}>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { excluirArtesanato, salvarArtesanato } from "@/app/admin/artesanato/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { useAvisoDeFormulario } from "@/components/aviso";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
@@ -76,6 +77,7 @@ export function ArtesanatoForm({
   return (
     <div className="max-w-2xl">
       <form action={action}>
+        <FormPendingOverlay />
         <input type="hidden" name="id_artesanato" value={artesanato?.id_artesanato ?? ""} />
         <FieldGroup>
           <Field data-invalid={Boolean(errors.nome) || undefined}>

@@ -9,6 +9,7 @@ import {
   salvarConteudo,
 } from "@/app/admin/conteudos/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { useAvisoDeFormulario } from "@/components/aviso";
@@ -115,6 +116,7 @@ export function ConteudoForm({
   return (
     <div className="max-w-3xl">
       <form action={action} key={state?.attempt ?? 0}>
+        <FormPendingOverlay />
         <FieldGroup>
           {text("titulo", "Título", { maxLength: 200, required: true })}
 

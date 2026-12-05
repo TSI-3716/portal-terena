@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { useAvisoDeFormulario } from "@/components/aviso";
@@ -97,6 +98,7 @@ export function ResourceForm({
 
   return (
     <form action={formAction} key={state?.attempt ?? 0} className="max-w-3xl">
+      <FormPendingOverlay />
       <FieldGroup className="gap-5 sm:grid sm:grid-cols-2">
         {fields.map((field) => {
           const error = errors[field.name];
