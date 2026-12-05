@@ -5,6 +5,7 @@
 -- ATENÇÃO: retrato de 06/11/2026. A migration 20261126120000_ajustes_relatorio_celeny.sql
 -- acrescenta noticia_aldeia (N:N), imagem_galeria, colunas fonte/criado_em/atualizado_em,
 -- slug/id_tipo_pai/ordem em tipo_conteudo e resumo/status em conteudo_aldeia.
+-- A migration 20261205160000_aldeia_coordenadas.sql acrescenta latitude e longitude.
 
 CREATE TABLE public.evento (
   id_evento integer GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -21,6 +22,8 @@ CREATE TABLE public.aldeia (
   nome character varying NOT NULL,
   descricao text,
   localizacao character varying,
+  latitude double precision,
+  longitude double precision,
   imagem character varying,
   data_fundacao date,
   CONSTRAINT aldeia_pkey PRIMARY KEY (id_aldeia)

@@ -14,6 +14,8 @@ type FieldBase = {
   placeholder?: string;
   /** Ocupa a largura toda no formulário. */
   wide?: boolean;
+  /** Agrupa o campo num bloco com título. Campos seguidos com o mesmo título ficam juntos. */
+  section?: string;
 };
 
 export type FieldDef =
@@ -27,7 +29,8 @@ export type FieldDef =
       table: string;
       valueColumn: string;
       labelColumn: string;
-    });
+    })
+  | (FieldBase & { type: "point"; latitude: string; longitude: string });
 
 export type FormValues = Record<string, string>;
 
@@ -46,4 +49,28 @@ export function toFormValue(field: FieldDef, value: unknown): string {
   if (field.type === "datetime") return String(value).slice(0, 16);
   if (field.type === "money") return String(value).replace(".", ",");
   return String(value);
+}
+
+function textoCoordenada(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value === "string" && value.trim()) return value.trim();
+  return "";
+}
+
+/** Valores iniciais do formulário, inclusive latitude e longitude de um ponto. */
+export function valoresIniciais(
+  fields: readonly FieldDef[],
+  row: Record<string, unknown>,
+): FormValues {
+  const values: FormValues = {};
+  for (const field of fields) {
+    if (field.type === "image") continue;
+    if (field.type === "point") {
+      values[field.latitude] = textoCoordenada(row[field.latitude]);
+      values[field.longitude] = textoCoordenada(row[field.longitude]);
+      continue;
+    }
+    values[field.name] = toFormValue(field, row[field.name]);
+  }
+  return values;
 }

@@ -63,6 +63,9 @@ export default async function AldeiaPage({ params }: Props) {
                 ...(aldeia.localizacao
                   ? [{ label: "Localização", value: aldeia.localizacao }]
                   : []),
+                ...(aldeia.latitude != null && aldeia.longitude != null
+                  ? [{ label: "Coordenadas", value: `${aldeia.latitude}, ${aldeia.longitude}` }]
+                  : []),
                 ...(aldeia.data_fundacao
                   ? [{ label: "Fundação", value: formatDate(aldeia.data_fundacao) }]
                   : []),

@@ -10,6 +10,8 @@ import type {
 } from "@/lib/database";
 import { cachePublico } from "@/lib/cache-publico";
 import { createPublicClient } from "@/lib/supabase";
+import { dentroDeMs, type PontoMapa } from "@/lib/mapa";
+import { resolveImageUrl } from "@/lib/storage";
 import { termoBusca } from "@/lib/text";
 
 /**
@@ -43,7 +45,29 @@ export const listAldeias = cachePublico("aldeias", async (localizacao?: string) 
   return (data ?? []) as Aldeia[];
 });
 
-/** Municípios distintos cadastrados, para o mapa e o filtro. */
+/** Municípios distintos cadastrados, para o filtro. */
+
+/** Aldeias com latitude e longitude dentro de Mato Grosso do Sul. */
+export function pontosNoMapa(aldeias: Aldeia[]): PontoMapa[] {
+  return aldeias.flatMap((aldeia) => {
+    if (aldeia.latitude == null || aldeia.longitude == null) return [];
+    const latitude = Number(aldeia.latitude);
+    const longitude = Number(aldeia.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    if (!dentroDeMs(latitude, longitude)) return [];
+    return [
+      {
+        id: aldeia.id_aldeia,
+        nome: aldeia.nome,
+        localizacao: aldeia.localizacao,
+        imagem: resolveImageUrl(aldeia.imagem) ?? null,
+        latitude,
+        longitude,
+        href: aldeiaHref(aldeia),
+      },
+    ];
+  });
+}
 export async function listLocalizacoes() {
   const aldeias = await listAldeias();
   return [

@@ -6,11 +6,12 @@ import { PageSection, SectionHeader } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
 import { VillageMap } from "@/components/village-map-client";
 import { staticImage } from "@/lib/images";
+import { listAldeias, pontosNoMapa } from "@/lib/conteudo";
 import { listNoticiasPublicas } from "@/lib/noticias";
 import { resumirTexto } from "@/lib/text";
 
 export default async function HomePage() {
-  const noticias = await listNoticiasPublicas("", 3);
+  const [noticias, aldeias] = await Promise.all([listNoticiasPublicas("", 3), listAldeias()]);
   return (
     <>
 
@@ -50,9 +51,7 @@ export default async function HomePage() {
             </Button>
           }
         />
-        <VillageMap
-          places={["Aquidauana", "Miranda", "Sidrolândia", "Campo Grande"]}
-        />
+        <VillageMap pontos={pontosNoMapa(aldeias)} />
       </PageSection>
       <PageSection muted>
         <SectionHeader

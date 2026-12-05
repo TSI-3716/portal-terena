@@ -14,8 +14,9 @@ import { VillageMap } from "@/components/village-map-client";
 import {
   aldeiaHref,
   listAldeias,
-  listLocalizacoes, 
+  listLocalizacoes,
   municipio,
+  pontosNoMapa,
 } from "@/lib/conteudo";
 import { staticImage } from "@/lib/images";
 import { resolveImageUrl } from "@/lib/storage";
@@ -51,9 +52,7 @@ export default async function AldeiasPage({
       />
       <PageSection>
         <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-          <VillageMap
-            places={["Aquidauana", "Miranda", "Sidrolândia", "Campo Grande"]}
-          />
+          <VillageMap pontos={pontosNoMapa(aldeias)} />
           <Card>
             <CardHeader>
               <CardTitle className="text-primary">Filtre no mapa</CardTitle>

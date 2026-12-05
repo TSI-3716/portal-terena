@@ -8,6 +8,8 @@ export type Aldeia = {
   nome: string;
   descricao: string | null;
   localizacao: string | null;
+  latitude: number | null;
+  longitude: number | null;
   imagem: string | null;
   data_fundacao: string | null;
   fonte?: string | null;

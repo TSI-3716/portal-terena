@@ -1,4 +1,5 @@
 import type { FieldDef, FormValues } from "@/lib/admin/fields";
+import { dentroDeMs, lerCoordenada } from "@/lib/mapa";
 import { formatTelefone, isEmail, isTelefone, isUrl, MENSAGENS } from "@/lib/validation";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,6 +26,37 @@ export function parseFormData(fields: readonly FieldDef[], formData: FormData): 
 
   for (const field of fields) {
     if (field.type === "image") continue;
+
+    if (field.type === "point") {
+      const latRaw = formData.get(field.latitude);
+      const lngRaw = formData.get(field.longitude);
+      const latText = typeof latRaw === "string" ? latRaw.trim() : "";
+      const lngText = typeof lngRaw === "string" ? lngRaw.trim() : "";
+      values[field.latitude] = latText;
+      values[field.longitude] = lngText;
+
+      const lat = lerCoordenada(latText);
+      const lng = lerCoordenada(lngText);
+      if (lat.estado === "vazia" && lng.estado === "vazia") {
+        data[field.latitude] = null;
+        data[field.longitude] = null;
+        continue;
+      }
+      if (lat.estado !== "ok" || lng.estado !== "ok") {
+        errors[field.name] =
+          lat.estado === "vazia" || lng.estado === "vazia"
+            ? "Informe a latitude e a longitude."
+            : "Informe uma coordenada válida.";
+        continue;
+      }
+      if (!dentroDeMs(lat.valor, lng.valor)) {
+        errors[field.name] = "Marque um ponto em Mato Grosso do Sul.";
+        continue;
+      }
+      data[field.latitude] = lat.valor;
+      data[field.longitude] = lng.valor;
+      continue;
+    }
 
     const raw = formData.get(field.name);
     const text = typeof raw === "string" ? raw.trim() : "";
