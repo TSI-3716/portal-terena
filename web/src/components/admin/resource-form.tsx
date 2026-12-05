@@ -87,14 +87,12 @@ export function ResourceForm({
     )
       ? state.error
       : null;
-  useAvisoDeFormulario(
-    aviso,
-    state?.attempt ?? 0,
-    Boolean(aviso) &&
-      (aviso === "Verifique os campos destacados." ||
-        Object.values(errors).includes(aviso) ||
-        Object.values(state?.fieldErrors ?? {}).includes(aviso)),
-  );
+  const deCampo =
+    typeof aviso === "string" &&
+    (aviso === "Verifique os campos destacados." ||
+      Object.values(errors).includes(aviso) ||
+      Object.values(state?.fieldErrors ?? {}).includes(aviso));
+  useAvisoDeFormulario(aviso, state?.attempt ?? 0, deCampo);
 
   return (
     <form action={formAction} key={state?.attempt ?? 0} className="max-w-3xl">
