@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { avisarResultado } from "@/components/aviso";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { optimizeImage } from "@/lib/image";
 
@@ -13,7 +14,6 @@ export function ImageField({
   currentUrl?: string | null;
 }) {
   const [preview, setPreview] = useState(currentUrl ?? "");
-  const [error, setError] = useState("");
   const [optimizing, setOptimizing] = useState(false);
 
   async function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -23,7 +23,6 @@ export function ImageField({
 
     input.value = "";
     setOptimizing(true);
-    setError("");
 
     try {
       const optimized = await optimizeImage(file);
@@ -35,10 +34,8 @@ export function ImageField({
         return URL.createObjectURL(optimized);
       });
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Não foi possível otimizar a imagem.",
+      avisarResultado(
+        reason instanceof Error ? reason.message : "Não foi possível otimizar a imagem.",
       );
     } finally {
       setOptimizing(false);
@@ -69,7 +66,6 @@ export function ImageField({
           ? "Otimizando a imagem..."
           : "A foto é reduzida e convertida para WebP antes de ir para o Storage."}
       </FieldDescription>
-      {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );
 }

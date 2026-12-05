@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAvisoDeFormulario } from "@/components/aviso";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -76,6 +76,24 @@ export function ResourceForm({
       }
     }
   }
+
+  const aviso =
+    state?.error &&
+    !(
+      state.error === "Verifique os campos destacados." &&
+      Object.keys(errors).length === 0 &&
+      !state.fieldErrors.galeria
+    )
+      ? state.error
+      : null;
+  useAvisoDeFormulario(
+    aviso,
+    state?.attempt ?? 0,
+    Boolean(aviso) &&
+      (aviso === "Verifique os campos destacados." ||
+        Object.values(errors).includes(aviso) ||
+        Object.values(state?.fieldErrors ?? {}).includes(aviso)),
+  );
 
   return (
     <form action={formAction} key={state?.attempt ?? 0} className="max-w-3xl">
@@ -187,17 +205,6 @@ export function ResourceForm({
             </Field>
           );
         })}
-
-        {state?.error &&
-        !(
-          state.error === "Verifique os campos destacados." &&
-          Object.keys(errors).length === 0 &&
-          !state.fieldErrors.galeria
-        ) ? (
-          <Alert variant="destructive" className="sm:col-span-2">
-            <AlertDescription>{state.error}</AlertDescription>
-          </Alert>
-        ) : null}
 
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="submit" disabled={pending}>

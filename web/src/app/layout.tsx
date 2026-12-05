@@ -5,6 +5,7 @@ import { AccountButton } from "@/components/account-button";
 import { AccountLink } from "@/components/account-link";
 import { Footer, FooterView } from "@/components/footer";
 import { Header } from "@/components/header";
+import { Toaster } from "@/components/ui/sonner";
 import { CONFIGURACAO_PADRAO } from "@/lib/configuracao";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<FooterView config={CONFIGURACAO_PADRAO} />}>
           <Footer />
         </Suspense>
+        <Toaster />
       </body>
     </html>
   );

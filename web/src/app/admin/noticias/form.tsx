@@ -8,6 +8,7 @@ import {
   salvarNoticia,
 } from "@/app/admin/noticias/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { useAvisoDeFormulario } from "@/components/aviso";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { Button } from "@/components/ui/button";
@@ -97,6 +98,7 @@ export function NoticiaForm({
     setServerIsField(serverIsFieldNow);
   }
   const general = state?.error && !serverIsFieldNow ? state.error : null;
+  useAvisoDeFormulario(state?.error, state?.attempt ?? 0, Boolean(state?.error) && !general);
 
   return (
     <div className="max-w-2xl">
@@ -225,7 +227,6 @@ export function NoticiaForm({
             </NativeSelect>
             {errors.status ? <FieldError>{errors.status}</FieldError> : null}
           </Field>
-          {general ? <FieldError>{general}</FieldError> : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>
               {pending ? "Salvando..." : "Salvar"}

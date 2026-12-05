@@ -4,13 +4,15 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { login } from "@/app/login/actions";
+import { useAvisoDeFormulario } from "@/components/aviso";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, null);
   const [showPassword, setShowPassword] = useState(false);
+  useAvisoDeFormulario(state?.error, state?.attempt ?? 0);
 
   return (
     <form action={action} key={state?.attempt ?? 0}>
@@ -52,7 +54,6 @@ export function LoginForm() {
             </Button>
           </div>
         </Field>
-        {state?.error ? <FieldError>{state.error}</FieldError> : null}
         <Button type="submit" disabled={pending}>
           {pending ? "Entrando..." : "Entrar"}
         </Button>

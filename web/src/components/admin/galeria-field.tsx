@@ -2,7 +2,8 @@
 
 import { useState, type ChangeEvent } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { avisarResultado } from "@/components/aviso";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { optimizeImage } from "@/lib/image";
 
@@ -18,7 +19,6 @@ const MAX_ENVIO = 5;
 export function GaleriaField({ imagens = [] }: { imagens?: GaleriaItem[] }) {
   const [previews, setPreviews] = useState<string[]>([]);
   const [remover, setRemover] = useState<Record<number, boolean>>({});
-  const [error, setError] = useState("");
   const [optimizing, setOptimizing] = useState(false);
 
   async function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -27,9 +27,8 @@ export function GaleriaField({ imagens = [] }: { imagens?: GaleriaItem[] }) {
     if (files.length === 0) return;
 
     input.value = "";
-    setError("");
     if (files.length > MAX_ENVIO) {
-      setError(`Selecione no máximo ${MAX_ENVIO} imagens por vez.`);
+      avisarResultado(`Selecione no máximo ${MAX_ENVIO} imagens por vez.`);
       setPreviews([]);
       return;
     }
@@ -49,7 +48,9 @@ export function GaleriaField({ imagens = [] }: { imagens?: GaleriaItem[] }) {
         return urls;
       });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Não foi possível otimizar as imagens.");
+      avisarResultado(
+        reason instanceof Error ? reason.message : "Não foi possível otimizar as imagens.",
+      );
     } finally {
       setOptimizing(false);
     }
@@ -108,7 +109,6 @@ export function GaleriaField({ imagens = [] }: { imagens?: GaleriaItem[] }) {
           ? "Otimizando as imagens..."
           : `Até ${MAX_ENVIO} imagens por vez. Elas aparecem abaixo do conteúdo no portal.`}
       </FieldDescription>
-      {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );
 }

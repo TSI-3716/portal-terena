@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Container } from "@/components/site-layout";
-import { requireUser } from "@/lib/auth";
 
 export const metadata = { title: "Administração" };
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  await requireUser();
-
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <Container className="py-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">

@@ -5,8 +5,8 @@ import { excluirRegistro, salvarRegistro } from "@/app/admin/[recurso]/actions";
 import { Carimbos } from "@/components/admin/carimbos";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ResourceForm } from "@/components/admin/resource-form";
+import { AvisoDaRota } from "@/components/aviso";
 import { PageHeading } from "@/components/site-layout";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type FormValues, toFormValue } from "@/lib/admin/fields";
 import { getRow, loadReferenceOptions } from "@/lib/admin/repository";
@@ -61,16 +61,13 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
 
       <Carimbos criadoEm={row.criado_em} atualizadoEm={row.atualizado_em} />
 
-      {erro ? (
-        <Alert variant="destructive" className="mb-6 max-w-3xl">
-          <AlertDescription>
-            {erro === "em-uso"
-              ? (resource.inUseMessage ??
-                "Este registro está vinculado a outros cadastros e não pode ser excluído.")
-              : "Não foi possível excluir. O registro continua cadastrado; tente novamente ou veja os logs."}
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <AvisoDaRota
+        erro={erro}
+        erroEmUso={
+          resource.inUseMessage ??
+          "Este registro está vinculado a outros cadastros e não pode ser excluído."
+        }
+      />
 
       <ResourceForm
         action={salvarRegistro.bind(null, resource.slug, id)}

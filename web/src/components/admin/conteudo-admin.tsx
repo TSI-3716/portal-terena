@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdminNotice } from "@/components/admin/admin-notice";
+import { ConteudoListaFiltro } from "@/components/admin/conteudo-lista-filtro";
+import { AvisoDaRota } from "@/components/aviso";
 import { Carimbos } from "@/components/admin/carimbos";
 import { ConteudoForm } from "@/components/admin/conteudo-form";
 import { PageHeading } from "@/components/site-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getSecao, listAldeias, tiposDaSecao, type Secao } from "@/lib/conteudo";
 import { getConteudoAdmin, listConteudosAdmin } from "@/lib/conteudos-admin";
-import { formatDate } from "@/lib/format";
 import { listGaleria } from "@/lib/galeria";
-import { noticiaStatusLabel } from "@/lib/schemas";
 import { conteudoHref, secoes, type SecaoSlug } from "@/lib/secoes";
 import { resolveImageUrl } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 
 /** Categorias que aceitam conteúdo: as subcategorias, ou a própria seção se não houver. */
 function opcoesCategoria(secao: Secao) {
@@ -56,79 +53,26 @@ export async function ConteudoAdminLista({
   }
 
   const conteudos = await listConteudosAdmin(tiposDaSecao(secao));
-  const porTipo = new Map([secao.raiz, ...secao.categorias].map((tipo) => [tipo.id_tipo, tipo]));
-  const ativa = secao.categorias.find((tipo) => tipo.slug === categoria);
-  const visiveis = ativa ? conteudos.filter((item) => item.id_tipo === ativa.id_tipo) : conteudos;
+  const paraFiltro = (tipo: { id_tipo: number; slug: string | null; nome: string }) =>
+    tipo.slug ? [{ id_tipo: tipo.id_tipo, slug: tipo.slug, nome: tipo.nome }] : [];
+  const categorias = secao.categorias.flatMap(paraFiltro);
 
   return (
     <>
-      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <PageHeading title={config.titulo} description={config.descricaoAdmin} />
-        <Button asChild>
-          <Link href={`${config.admin}/novo${ativa ? `?categoria=${ativa.slug}` : ""}`}>
-            Novo conteúdo
-          </Link>
-        </Button>
-      </div>
-      <AdminNotice ok={ok} erro={erro} />
-
-      {secao.categorias.length > 0 ? (
-        <nav aria-label="Categorias" className="mb-6 flex flex-wrap gap-2">
-          <Button variant={ativa ? "outline" : "default"} size="sm" asChild>
-            <Link href={config.admin}>Todas ({conteudos.length})</Link>
-          </Button>
-          {secao.categorias.map((tipo) => {
-            const total = conteudos.filter((item) => item.id_tipo === tipo.id_tipo).length;
-            return (
-              <Button
-                key={tipo.id_tipo}
-                variant={ativa?.id_tipo === tipo.id_tipo ? "default" : "outline"}
-                size="sm"
-                asChild
-              >
-                <Link href={`${config.admin}?categoria=${tipo.slug}`}>
-                  {tipo.nome} ({total})
-                </Link>
-              </Button>
-            );
-          })}
-        </nav>
-      ) : null}
-
-      {visiveis.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nada cadastrado {ativa ? `em “${ativa.nome}”` : "ainda"}. Use “Novo conteúdo” para começar.
-        </p>
-      ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border">
-          {visiveis.map((item) => {
-            const tipo = porTipo.get(item.id_tipo);
-            return (
-              <li key={item.id_conteudo} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-primary">{item.titulo}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {[tipo?.nome, formatDate(item.data_publicacao)].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                <Badge variant={item.status === "publicado" ? "default" : "secondary"}>
-                  {noticiaStatusLabel[item.status as "publicado" | "rascunho"] ?? item.status}
-                </Badge>
-                <div className="flex gap-2">
-                  {item.status === "publicado" ? (
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link href={conteudoHref(slug, item.id_conteudo, tipo?.slug)}>Ver no portal</Link>
-                    </Button>
-                  ) : null}
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`${config.admin}/${item.id_conteudo}`}>Editar</Link>
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <AvisoDaRota ok={ok} erro={erro} />
+      <ConteudoListaFiltro
+        slug={slug}
+        categorias={categorias}
+        tipos={[secao.raiz, ...secao.categorias].flatMap(paraFiltro)}
+        conteudos={conteudos.map((item) => ({
+          id_conteudo: item.id_conteudo,
+          titulo: item.titulo,
+          id_tipo: item.id_tipo,
+          data_publicacao: item.data_publicacao,
+          status: item.status,
+        }))}
+        categoriaInicial={categoria}
+      />
     </>
   );
 }
@@ -190,11 +134,7 @@ export async function ConteudoAdminEditar({
         ) : null}
       </div>
       <Carimbos criadoEm={conteudo.criado_em} atualizadoEm={conteudo.atualizado_em} />
-      {erro ? (
-        <Alert variant="destructive" className={cn("mb-6 max-w-3xl")}>
-          <AlertDescription>Não foi possível excluir. Tente novamente.</AlertDescription>
-        </Alert>
-      ) : null}
+      <AvisoDaRota erro={erro} />
       <ConteudoForm
         secao={slug}
         id={conteudo.id_conteudo}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeading } from "@/components/site-layout";
-import { AdminNotice } from "@/components/admin/admin-notice";
+import { AvisoDaRota } from "@/components/aviso";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -29,7 +29,7 @@ export default async function AdminNoticiasPage({
           <Link href="/admin/noticias/nova">Nova notícia</Link>
         </Button>
       </div>
-      <AdminNotice ok={ok} erro={erro} />
+      <AvisoDaRota ok={ok} erro={erro} />
       {noticias.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Nenhuma notícia cadastrada.

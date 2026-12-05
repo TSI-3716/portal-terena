@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { CircleAlert, RotateCcw, Send, ShieldCheck } from "lucide-react";
+import { RotateCcw, Send } from "lucide-react";
 import {
   enviarContatoAldeia,
   enviarContatoPortal,
   type EnvioContatoResult,
 } from "@/app/contato/actions";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { avisarErro, avisarSucesso, avisarValidacao } from "@/components/aviso";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -89,9 +89,6 @@ export function ContactForm({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showAll, setShowAll] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<
-    { kind: "idle" } | { kind: "sent" } | { kind: "error"; message: string }
-  >({ kind: "idle" });
   const [pending, startTransition] = useTransition();
   const strategy = strategies[variant];
   const isPortal = variant === "portal";
@@ -114,7 +111,6 @@ export function ContactForm({
     setTouched({});
     setShowAll(false);
     setServerErrors({});
-    setStatus({ kind: "idle" });
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -123,7 +119,7 @@ export function ContactForm({
     const nextErrors = strategy.validate(values);
 
     if (nextErrors) {
-      setStatus({ kind: "idle" });
+      avisarValidacao("Verifique os campos destacados.");
       return;
     }
 
@@ -135,11 +131,15 @@ export function ContactForm({
         setTouched({});
         setShowAll(false);
         setServerErrors({});
-        setStatus({ kind: "sent" });
+        avisarSucesso("Recebemos sua mensagem e retornaremos o mais breve possível.");
         return;
       }
       setServerErrors(result.fieldErrors ?? {});
-      setStatus({ kind: "error", message: result.message });
+      if (result.message === "Verifique os campos destacados.") {
+        avisarValidacao(result.message);
+      } else {
+        avisarErro(result.message);
+      }
     });
   }
 
@@ -279,24 +279,6 @@ export function ContactForm({
               <RotateCcw />
               Limpar formulário
             </Button>
-          ) : null}
-        </div>
-        <div aria-live="polite" className="sm:col-span-2">
-          {status.kind === "sent" ? (
-            <Alert>
-              <ShieldCheck />
-              <AlertTitle>Mensagem enviada</AlertTitle>
-              <AlertDescription>
-                Recebemos sua mensagem e retornaremos o mais breve possível.
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          {status.kind === "error" ? (
-            <Alert variant="destructive">
-              <CircleAlert />
-              <AlertTitle>Mensagem não enviada</AlertTitle>
-              <AlertDescription>{status.message}</AlertDescription>
-            </Alert>
           ) : null}
         </div>
       </FieldGroup>

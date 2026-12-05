@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { excluirArtesanato, salvarArtesanato } from "@/app/admin/artesanato/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { useAvisoDeFormulario } from "@/components/aviso";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ export function ArtesanatoForm({
     setServerIsField(serverIsFieldNow);
   }
   const general = state?.error && !serverIsFieldNow ? state.error : null;
+  useAvisoDeFormulario(state?.error, state?.attempt ?? 0, Boolean(state?.error) && !general);
 
   return (
     <div className="max-w-2xl">
@@ -141,7 +143,6 @@ export function ArtesanatoForm({
             }
           />
           <GaleriaField imagens={galeria} />
-          {general ? <FieldError>{general}</FieldError> : null}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>
               {pending ? "Salvando..." : "Salvar"}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { excluirMensagem, marcarMensagemLida } from "@/app/admin/mensagens/actions";
-import { AdminNotice } from "@/components/admin/admin-notice";
+import { AvisoDaRota } from "@/components/aviso";
 import { ConfirmButton, PendingSubmit } from "@/components/admin/confirm-button";
 import { PageHeading } from "@/components/site-layout";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +55,7 @@ export default async function AdminMensagensPage({
           </Button>
         </div>
       </div>
-      <AdminNotice ok={ok} erro={erro} />
+      <AvisoDaRota ok={ok} erro={erro} />
 
       {mensagens.length === 0 ? (
         <p className="text-sm text-muted-foreground">
