@@ -47,23 +47,6 @@ export default async function CulturaPage({
         description="Nossa cultura é viva e se fortalece a cada geração. Conheça memória, história, língua, tradições e calendário cultural."
         imageSrc={staticImage("cultura_hero")}
       />
-      <PageSection>
-        <SectionHeader title="Navegue pela Cultura" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {(secao?.categorias ?? []).map((tipo) => {
-            const Icone = icones[tipo.slug ?? ""] ?? BookOpen;
-            return (
-              <Tile
-                key={tipo.id_tipo}
-                href={`/cultura/${tipo.slug}`}
-                icon={<Icone className="size-5" />}
-                title={tipo.nome}
-                description={tipo.descricao ?? ""}
-              />
-            );
-          })}
-        </div>
-      </PageSection>
       <Listagem
         destaquesTitulo="Destaques da Cultura"
         destaques={

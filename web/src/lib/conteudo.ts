@@ -8,7 +8,10 @@ import type {
   Projeto,
   TipoConteudo,
 } from "@/lib/database";
-import { createClient } from "@/lib/supabase";
+import { cachePublico } from "@/lib/cache-publico";
+import { createPublicClient } from "@/lib/supabase";
+import { dentroDeMs, type PontoMapa } from "@/lib/mapa";
+import { resolveImageUrl } from "@/lib/storage";
 import { termoBusca } from "@/lib/text";
 
 /**
@@ -32,17 +35,39 @@ export function aldeiaHref(aldeia: Pick<Aldeia, "id_aldeia" | "nome">) {
 
 // Aldeias ---------------------------------------------------------------------
 
-export async function listAldeias(localizacao?: string) {
-  const supabase = await createClient();
+export const listAldeias = cachePublico("aldeias", async (localizacao?: string) => {
+  const supabase = createPublicClient();
   let query = supabase.from("aldeia").select("*").order("nome");
   if (localizacao) query = query.eq("localizacao", localizacao);
 
   const { data, error } = await query;
   if (error) fail(error);
   return (data ?? []) as Aldeia[];
-}
+});
 
-/** Municípios distintos cadastrados, para o mapa e o filtro. */
+/** Municípios distintos cadastrados, para o filtro. */
+
+/** Aldeias com latitude e longitude dentro de Mato Grosso do Sul. */
+export function pontosNoMapa(aldeias: Aldeia[]): PontoMapa[] {
+  return aldeias.flatMap((aldeia) => {
+    if (aldeia.latitude == null || aldeia.longitude == null) return [];
+    const latitude = Number(aldeia.latitude);
+    const longitude = Number(aldeia.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    if (!dentroDeMs(latitude, longitude)) return [];
+    return [
+      {
+        id: aldeia.id_aldeia,
+        nome: aldeia.nome,
+        localizacao: aldeia.localizacao,
+        imagem: resolveImageUrl(aldeia.imagem) ?? null,
+        latitude,
+        longitude,
+        href: aldeiaHref(aldeia),
+      },
+    ];
+  });
+}
 export async function listLocalizacoes() {
   const aldeias = await listAldeias();
   return [
@@ -54,9 +79,9 @@ export async function listLocalizacoes() {
   ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
-export async function getAldeia(id: number) {
+export const getAldeia = cachePublico("aldeia", async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("aldeia")
     .select("*")
@@ -65,11 +90,11 @@ export async function getAldeia(id: number) {
 
   if (error) fail(error);
   return data as Aldeia | null;
-}
+});
 
 /** Registro da Inamaty Kaxé. `cache` evita consultas repetidas na mesma requisição. */
-export const getInamaty = cache(async () => {
-  const supabase = await createClient();
+export const getInamaty = cache(cachePublico("inamaty", async () => {
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("aldeia")
     .select("*")
@@ -80,10 +105,10 @@ export const getInamaty = cache(async () => {
 
   if (error) fail(error);
   return data as Aldeia | null;
-});
+}));
 
-export async function listContatosAldeia(idAldeia: number) {
-  const supabase = await createClient();
+export const listContatosAldeia = cachePublico("contatos-aldeia", async (idAldeia: number) => {
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("contato_aldeia")
     .select("*")
@@ -92,12 +117,14 @@ export async function listContatosAldeia(idAldeia: number) {
 
   if (error) fail(error);
   return (data ?? []) as ContatoAldeia[];
-}
+});
 
 // Eventos ---------------------------------------------------------------------
 
-export async function listEventos(opts: { limit?: number; busca?: string; status?: string } = {}) {
-  const supabase = await createClient();
+export const listEventos = cachePublico(
+  "eventos",
+  async (opts: { limit?: number; busca?: string; status?: string } = {}) => {
+  const supabase = createPublicClient();
   let query = supabase
     .from("evento")
     .select("*")
@@ -114,11 +141,12 @@ export async function listEventos(opts: { limit?: number; busca?: string; status
   const { data, error } = await query;
   if (error) fail(error);
   return (data ?? []) as Evento[];
-}
+  },
+);
 
-export async function getEvento(id: number) {
+export const getEvento = cachePublico("evento", async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("evento")
     .select("*")
@@ -126,13 +154,13 @@ export async function getEvento(id: number) {
     .maybeSingle();
   if (error) fail(error);
   return data as Evento | null;
-}
+});
 
 // Projetos --------------------------------------------------------------------
 
 /** Todos os projetos; a situação é calculada em lib/projetos (item 18). */
-export async function listProjetos(busca?: string) {
-  const supabase = await createClient();
+export const listProjetos = cachePublico("projetos", async (busca?: string) => {
+  const supabase = createPublicClient();
   let query = supabase
     .from("projeto")
     .select("*")
@@ -146,11 +174,11 @@ export async function listProjetos(busca?: string) {
   const { data, error } = await query;
   if (error) fail(error);
   return (data ?? []) as Projeto[];
-}
+});
 
-export async function getProjeto(id: number) {
+export const getProjeto = cachePublico("projeto", async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("projeto")
     .select("*")
@@ -158,12 +186,14 @@ export async function getProjeto(id: number) {
     .maybeSingle();
   if (error) fail(error);
   return data as Projeto | null;
-}
+});
 
 // Artesanato ------------------------------------------------------------------
 
-export async function listArtesanato(opts: { limit?: number; busca?: string; categoria?: string } = {}) {
-  const supabase = await createClient();
+export const listArtesanato = cachePublico(
+  "artesanato",
+  async (opts: { limit?: number; busca?: string; categoria?: string } = {}) => {
+  const supabase = createPublicClient();
   let query = supabase.from("artesanato").select("*").order("nome");
   if (opts.categoria) query = query.eq("categoria", opts.categoria);
   const term = termoBusca(opts.busca);
@@ -175,11 +205,12 @@ export async function listArtesanato(opts: { limit?: number; busca?: string; cat
   const { data, error } = await query;
   if (error) fail(error);
   return (data ?? []) as Artesanato[];
-}
+  },
+);
 
-export async function getArtesanato(id: number) {
+export const getArtesanato = cachePublico("artesanato-item", async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("artesanato")
     .select("*")
@@ -187,7 +218,7 @@ export async function getArtesanato(id: number) {
     .maybeSingle();
   if (error) fail(error);
   return data as Artesanato | null;
-}
+});
 
 // Cultura e Juventude -----------------------------------------------------------
 
@@ -198,8 +229,9 @@ export type Secao = {
 };
 
 /** Tipo de conteúdo raiz pelo slug ("cultura", "juventude") e suas subcategorias. */
-export const getSecao = cache(async (slug: string): Promise<Secao | null> => {
-  const supabase = await createClient();
+export const getSecao = cache(
+  cachePublico("secao", async (slug: string): Promise<Secao | null> => {
+  const supabase = createPublicClient();
   const { data: raiz, error } = await supabase
     .from("tipo_conteudo")
     .select("*")
@@ -217,19 +249,18 @@ export const getSecao = cache(async (slug: string): Promise<Secao | null> => {
   if (filhosError) fail(filhosError);
 
   return { raiz: raiz as TipoConteudo, categorias: (filhos ?? []) as TipoConteudo[] };
-});
+  }),
+);
 
 export function tiposDaSecao(secao: Secao) {
   return [secao.raiz.id_tipo, ...secao.categorias.map((tipo) => tipo.id_tipo)];
 }
 
-export async function listConteudos(opts: {
-  tipos: number[];
-  busca?: string;
-  limit?: number;
-}) {
+export const listConteudos = cachePublico(
+  "conteudos",
+  async (opts: { tipos: number[]; busca?: string; limit?: number }) => {
   if (opts.tipos.length === 0) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let query = supabase
     .from("conteudo_aldeia")
     .select("*")
@@ -247,11 +278,12 @@ export async function listConteudos(opts: {
   const { data, error } = await query;
   if (error) fail(error);
   return (data ?? []) as Conteudo[];
-}
+  },
+);
 
-export async function getConteudo(id: number) {
+export const getConteudo = cachePublico("conteudo", async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("conteudo_aldeia")
     .select("*")
@@ -260,7 +292,7 @@ export async function getConteudo(id: number) {
     .maybeSingle();
   if (error) fail(error);
   return data as Conteudo | null;
-}
+});
 
 /** "Sidrolândia - MS" -> "Sidrolândia" (rótulo curto para os pinos do mapa). */
 export function municipio(localizacao: string) {

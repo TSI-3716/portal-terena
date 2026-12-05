@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/site-layout";
-import { AdminNotice } from "@/components/admin/admin-notice";
+import { AvisoDaRota } from "@/components/aviso";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { listRows } from "@/lib/admin/repository";
@@ -34,7 +34,7 @@ export default async function AdminRecursoPage({ params, searchParams }: Props) 
           <Link href={`/admin/${resource.slug}/novo`}>{resource.newLabel}</Link>
         </Button>
       </div>
-      <AdminNotice ok={ok} erro={erro} />
+      <AvisoDaRota ok={ok} erro={erro} />
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Nada cadastrado ainda. Use “{resource.newLabel}” para começar.

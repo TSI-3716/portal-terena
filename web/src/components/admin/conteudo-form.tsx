@@ -9,9 +9,10 @@ import {
   salvarConteudo,
 } from "@/app/admin/conteudos/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAvisoDeFormulario } from "@/components/aviso";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -85,6 +86,7 @@ export function ConteudoForm({
   const errors = liveFieldErrors(allErrors, touched, Boolean(state?.error));
   const general =
     state?.error && !Object.values(allErrors).includes(state.error) ? state.error : null;
+  useAvisoDeFormulario(state?.error, state?.attempt ?? 0, Boolean(state?.error) && !general);
   const admin = secoes[secao].admin;
 
   const text = (
@@ -114,6 +116,7 @@ export function ConteudoForm({
   return (
     <div className="max-w-3xl">
       <form action={action} key={state?.attempt ?? 0}>
+        <FormPendingOverlay />
         <FieldGroup>
           {text("titulo", "Título", { maxLength: 200, required: true })}
 
@@ -235,12 +238,6 @@ export function ConteudoForm({
             placeholder: "https://... ou referência (livro, entrevista, ancião)",
             description: "Origem da informação: link ou referência em texto.",
           })}
-
-          {general ? (
-            <Alert variant="destructive">
-              <AlertDescription>{general}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>

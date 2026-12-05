@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateConteudoPublico } from "@/lib/cache-publico";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getSecao, tiposDaSecao } from "@/lib/conteudo";
@@ -129,6 +130,7 @@ export async function salvarConteudo(
     return fail(describeDbError(error, "salvar o conteúdo"));
   }
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect(`${secoes[secaoSlug].admin}?ok=salvo`);
 }
@@ -160,6 +162,7 @@ export async function excluirConteudo(secaoSlug: SecaoSlug, id: number) {
   if (data?.imagem) await removeImage(supabase, data.imagem);
   await removerArquivos(supabase, imagens);
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect(`${destino}?ok=excluido`);
 }

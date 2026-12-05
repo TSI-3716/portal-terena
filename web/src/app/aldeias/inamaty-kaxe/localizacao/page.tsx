@@ -12,9 +12,12 @@ export const metadata: Metadata = { title: "Localização | Inamaty Kaxé" };
 export default async function InamatyLocalizacaoPage() {
   const aldeia = await getInamaty();
   const local = aldeia?.localizacao ?? "Sidrolândia – Mato Grosso do Sul";
-  const mapaUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `Aldeia ${aldeia?.nome ?? INAMATY_NOME} ${local}`,
-  )}`;
+  const mapaUrl =
+    aldeia?.latitude != null && aldeia?.longitude != null
+      ? `https://www.google.com/maps/search/?api=1&query=${aldeia.latitude},${aldeia.longitude}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+          `Aldeia ${aldeia?.nome ?? INAMATY_NOME} ${local}`,
+        )}`;
 
   return (
     <>

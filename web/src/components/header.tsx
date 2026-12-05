@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Container } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,11 +55,11 @@ function filterCards(value: string) {
 }
 
 export function Header({
-  accountHref = "/login",
-  accountLabel = "Entrar",
+  account,
+  menuAccount,
 }: {
-  accountHref?: string;
-  accountLabel?: string;
+  account: ReactNode;
+  menuAccount: ReactNode;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -114,14 +114,7 @@ export function Header({
           onChange={onSearch}
         />
 
-        <Button
-          variant={isActive(accountHref) ? "default" : "outline"}
-          size="sm"
-          asChild
-          className="hidden sm:inline-flex"
-        >
-          <Link href={accountHref}>{accountLabel}</Link>
-        </Button>
+        {account}
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -162,11 +155,7 @@ export function Header({
                   </Button>
                 ))}
               </nav>
-              <Button asChild>
-                <Link href={accountHref} onClick={() => setOpen(false)}>
-                  {accountLabel}
-                </Link>
-              </Button>
+              <div onClick={() => setOpen(false)}>{menuAccount}</div>
             </div>
           </SheetContent>
         </Sheet>

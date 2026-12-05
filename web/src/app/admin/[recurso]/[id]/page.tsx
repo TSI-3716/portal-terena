@@ -5,10 +5,10 @@ import { excluirRegistro, salvarRegistro } from "@/app/admin/[recurso]/actions";
 import { Carimbos } from "@/components/admin/carimbos";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ResourceForm } from "@/components/admin/resource-form";
+import { AvisoDaRota } from "@/components/aviso";
 import { PageHeading } from "@/components/site-layout";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { type FormValues, toFormValue } from "@/lib/admin/fields";
+import { valoresIniciais } from "@/lib/admin/fields";
 import { getRow, loadReferenceOptions } from "@/lib/admin/repository";
 import { getResource, parseId } from "@/lib/admin/resources";
 import { listGaleria } from "@/lib/galeria";
@@ -38,12 +38,7 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
   ]);
   if (!row) notFound();
 
-  const initialValues: FormValues = {};
-  for (const field of resource.fields) {
-    if (field.type !== "image") {
-      initialValues[field.name] = toFormValue(field, row[field.name]);
-    }
-  }
+  const initialValues = valoresIniciais(resource.fields, row);
   const imageField = resource.fields.find((field) => field.type === "image");
   const imageValue = imageField ? row[imageField.name] : null;
   const publicHref = resource.publicHref?.(row);
@@ -61,16 +56,13 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
 
       <Carimbos criadoEm={row.criado_em} atualizadoEm={row.atualizado_em} />
 
-      {erro ? (
-        <Alert variant="destructive" className="mb-6 max-w-3xl">
-          <AlertDescription>
-            {erro === "em-uso"
-              ? (resource.inUseMessage ??
-                "Este registro está vinculado a outros cadastros e não pode ser excluído.")
-              : "Não foi possível excluir. O registro continua cadastrado; tente novamente ou veja os logs."}
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <AvisoDaRota
+        erro={erro}
+        erroEmUso={
+          resource.inUseMessage ??
+          "Este registro está vinculado a outros cadastros e não pode ser excluído."
+        }
+      />
 
       <ResourceForm
         action={salvarRegistro.bind(null, resource.slug, id)}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { salvarConfiguracao } from "@/app/admin/configuracoes/actions";
-import { AdminNotice } from "@/components/admin/admin-notice";
+import { AvisoDaRota } from "@/components/aviso";
 import { ResourceForm } from "@/components/admin/resource-form";
 import { PageHeading } from "@/components/site-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -42,7 +42,7 @@ export default async function ConfiguracoesPage({
         description="Contatos e redes sociais exibidos no rodapé e na página de contato."
       />
       <div className="mt-6 space-y-4">
-        <AdminNotice ok={ok} />
+        <AvisoDaRota ok={ok} />
         {error || !data ? (
           <Alert variant="destructive" className="max-w-3xl">
             <AlertDescription>

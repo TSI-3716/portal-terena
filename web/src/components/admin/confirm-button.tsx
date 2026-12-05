@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { Button } from "@/components/ui/button";
 
 function SubmitButton({
@@ -66,8 +67,11 @@ export function PendingSubmit({
   pendingLabel?: string;
 }) {
   return (
-    <SubmitButton size={size} variant={variant} pendingLabel={pendingLabel}>
-      {children}
-    </SubmitButton>
+    <>
+      <FormPendingOverlay label={pendingLabel} />
+      <SubmitButton size={size} variant={variant} pendingLabel={pendingLabel}>
+        {children}
+      </SubmitButton>
+    </>
   );
 }

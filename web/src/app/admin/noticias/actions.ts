@@ -2,14 +2,24 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
+import { revalidateConteudoPublico } from "@/lib/cache-publico";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { describeDbError } from "@/lib/db-error";
 import { listGaleria, readGaleriaFiles, removerArquivos, salvarGaleria } from "@/lib/galeria";
 import { registrarErroDb } from "@/lib/log-erro";
-import { isNoticiaId, NOTICIA_IMAGE_FOLDER } from "@/lib/noticias";
+import { isNoticiaId, NOTICIA_AUDIO_FOLDER, NOTICIA_IMAGE_FOLDER } from "@/lib/noticias";
 import { noticiaSchema } from "@/lib/schemas";
-import { readImageFile, removeImage, uploadImage, validateImageFile } from "@/lib/storage";
+import {
+  readImageFile,
+  readUploadedFile,
+  removeAudio,
+  removeImage,
+  uploadAudio,
+  uploadImage,
+  validateAudioFile,
+  validateImageFile,
+} from "@/lib/storage";
 
 export type NoticiaFormValues = {
   titulo: string;
@@ -59,6 +69,7 @@ async function sincronizarAldeias(
 }
 
 function revalidarNoticias() {
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
 }
 
@@ -87,11 +98,22 @@ export async function salvarNoticia(prev: NoticiaFormState | null, formData: For
   const galeria = readGaleriaFiles(formData);
   if (galeria.error) return fail(galeria.error);
 
+  const audioFile = readUploadedFile(formData, "audio");
+  if (audioFile) {
+    const audioError = validateAudioFile(audioFile);
+    if (audioError) return fail(audioError);
+  }
+  const removerAudio = !audioFile && formData.get("audio_remover") === "on";
+
   let uploaded: string | null = null;
+  let uploadedAudio: string | null = null;
 
   try {
     if (file) {
       uploaded = await uploadImage(supabase, NOTICIA_IMAGE_FOLDER, file);
+    }
+    if (audioFile) {
+      uploadedAudio = await uploadAudio(supabase, NOTICIA_AUDIO_FOLDER, audioFile);
     }
 
     const { id_aldeias, fonte, ...fields } = parsed.data;
@@ -102,6 +124,7 @@ export async function salvarNoticia(prev: NoticiaFormState | null, formData: For
       // Coluna antiga, mantida por compatibilidade: primeira aldeia ou nenhuma.
       id_aldeia: aldeias[0] ?? null,
       ...(uploaded ? { imagem: uploaded } : {}),
+      ...(uploadedAudio ? { audio: uploadedAudio } : removerAudio ? { audio: null } : {}),
     };
 
     let savedId: string | number;
@@ -116,11 +139,25 @@ export async function salvarNoticia(prev: NoticiaFormState | null, formData: For
         throw new Error("Notícia não encontrada.");
       }
 
+      let audioAtual: string | null = null;
+      if (uploadedAudio || removerAudio) {
+        const audioAtualQuery = await supabase
+          .from("noticia")
+          .select("audio")
+          .eq("id_noticia", id)
+          .maybeSingle();
+        if (audioAtualQuery.error) throw audioAtualQuery.error;
+        audioAtual = audioAtualQuery.data?.audio ?? null;
+      }
+
       const { error } = await supabase.from("noticia").update(payload).eq("id_noticia", id);
       if (error) throw error;
 
       if (uploaded && current.imagem && current.imagem !== uploaded) {
         await removeImage(supabase, current.imagem);
+      }
+      if (audioAtual && audioAtual !== uploadedAudio) {
+        await removeAudio(supabase, audioAtual);
       }
       savedId = id;
     } else {
@@ -137,6 +174,7 @@ export async function salvarNoticia(prev: NoticiaFormState | null, formData: For
     await salvarGaleria(supabase, "noticia", savedId, formData, galeria.files);
   } catch (error) {
     if (uploaded) await removeImage(supabase, uploaded);
+    if (uploadedAudio) await removeAudio(supabase, uploadedAudio);
     await registrarErroDb(`salvar noticia${id ? ` #${id}` : ""}`, error, {
       tabela: "noticia",
       registroId: id,
@@ -153,7 +191,7 @@ export async function excluirNoticia(id: string) {
 
   const { supabase } = await requireUser();
   const [{ data }, imagens] = await Promise.all([
-    supabase.from("noticia").select("imagem").eq("id_noticia", id).maybeSingle(),
+    supabase.from("noticia").select("*").eq("id_noticia", id).maybeSingle(),
     listGaleria("noticia", id, supabase),
   ]);
 
@@ -173,6 +211,7 @@ export async function excluirNoticia(id: string) {
   }
 
   if (data?.imagem) await removeImage(supabase, data.imagem);
+  if (data?.audio) await removeAudio(supabase, data.audio);
   await removerArquivos(supabase, imagens);
 
   revalidarNoticias();

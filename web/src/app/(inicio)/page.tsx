@@ -6,11 +6,12 @@ import { PageSection, SectionHeader } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
 import { VillageMap } from "@/components/village-map-client";
 import { staticImage } from "@/lib/images";
+import { listAldeias, pontosNoMapa } from "@/lib/conteudo";
 import { listNoticiasPublicas } from "@/lib/noticias";
 import { resumirTexto } from "@/lib/text";
 
 export default async function HomePage() {
-  const noticias = await listNoticiasPublicas("", 3);
+  const [noticias, aldeias] = await Promise.all([listNoticiasPublicas("", 3), listAldeias()]);
   return (
     <>
 
@@ -50,48 +51,7 @@ export default async function HomePage() {
             </Button>
           }
         />
-        <VillageMap
-          places={["Aquidauana", "Miranda", "Sidrolândia", "Campo Grande"]}
-        />
-      </PageSection>
-      <PageSection muted>
-        <SectionHeader
-          title="Destaques"
-          action={
-            <Button variant="outline" asChild>
-              <Link href="/noticias">Ver notícias</Link>
-            </Button>
-          }
-        />
-        <CardGrid>
-          <SiteCard
-            search="dança bate pau cultura"
-            title="Dança do Bate-Pau"
-            imageSrc={staticImage("cultura_2")}
-            imageAlt="Dança do Bate-Pau"
-            description={resumirTexto("Expressão cultural que representa força, união e respeito.")}
-            href="/cultura"
-            hrefLabel="Ver mais"
-          />
-          <SiteCard
-            search="juventude terena ação"
-            title="Juventude Terena"
-            imageSrc={staticImage("juventude_1")}
-            imageAlt="Juventude Terena"
-            description={resumirTexto("Protagonismo, aprendizado, participação e transformação.")}
-            href="/juventude"
-            hrefLabel="Conheça"
-          />
-          <SiteCard
-            search="artesanato terena"
-            title="Artesanato Terena"
-            imageSrc={staticImage("feira_p1")}
-            imageAlt="Artesanato Terena"
-            description="Valorize o trabalho das artesãs e artesãos Terena."
-            href="/artesanato"
-            hrefLabel="Conheça"
-          />
-        </CardGrid>
+        <VillageMap pontos={pontosNoMapa(aldeias)} />
       </PageSection>
       {noticias.length > 0 ? (
         <PageSection>

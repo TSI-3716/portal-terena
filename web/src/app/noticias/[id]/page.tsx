@@ -46,6 +46,7 @@ export default async function NoticiaPage({ params }: Props) {
         </>
       }
       imagem={resolveImageUrl(noticia.imagem)}
+      audio={resolveImageUrl(noticia.audio)}
       galeria={galeria}
       fonte={noticia.fonte}
       voltar={{ href: "/noticias", label: "Voltar para notícias" }}

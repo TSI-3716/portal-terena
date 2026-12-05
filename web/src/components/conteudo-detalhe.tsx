@@ -76,6 +76,7 @@ export function ConteudoDetalhe({
   resumo,
   meta,
   imagem,
+  audio,
   info,
   children,
   galeria = [],
@@ -87,6 +88,8 @@ export function ConteudoDetalhe({
   resumo?: string | null;
   meta?: ReactNode;
   imagem?: string;
+  /** URL da audiodescrição, quando a notícia tiver o arquivo. */
+  audio?: string | null;
   info?: ReactNode;
   children?: ReactNode;
   galeria?: ImagemGaleria[];
@@ -107,6 +110,11 @@ export function ConteudoDetalhe({
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary md:text-4xl">
             {titulo}
           </h1>
+          {audio ? (
+            <audio controls preload="metadata" src={audio} aria-label="Audiodescrição" className="w-full">
+              Seu navegador não reproduz este áudio.
+            </audio>
+          ) : null}
           {meta ? <div className="text-sm text-muted-foreground">{meta}</div> : null}
           {resumo ? <p className="text-lg leading-relaxed text-muted-foreground">{resumo}</p> : null}
         </header>

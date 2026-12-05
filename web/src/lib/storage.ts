@@ -37,10 +37,14 @@ export function resolveImageUrl(value: string | null | undefined) {
   return getPublicAssetUrl(path);
 }
 
-export function readImageFile(formData: FormData, field = "imagem") {
+export function readUploadedFile(formData: FormData, field: string) {
   const value = formData.get(field);
   if (!(value instanceof File) || value.size === 0) return null;
   return value;
+}
+
+export function readImageFile(formData: FormData, field = "imagem") {
+  return readUploadedFile(formData, field);
 }
 
 export function validateImageFile(file: File) {
@@ -84,5 +88,69 @@ export async function removeImage(supabase: SupabaseClient, path: string) {
   const cleaned = path.replace(/^\/+/, "");
   if (!MANAGED_IMAGE_PATH.test(cleaned)) return;
 
+  await supabase.storage.from(ASSETS_BUCKET).remove([cleaned]);
+}
+
+export const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+
+const AUDIO_EXTENSIONS: Record<string, string> = {
+  "audio/mpeg": "mp3",
+  "audio/mp3": "mp3",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/webm": "webm",
+};
+
+const AUDIO_BY_EXTENSION = new Set(Object.values(AUDIO_EXTENSIONS));
+
+const MANAGED_AUDIO_PATH =
+  /^[a-z0-9-]+\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(mp3|m4a|wav|ogg|webm)$/i;
+
+/** Extensão aceita a partir do tipo ou, quando o navegador não informa o tipo, do nome. */
+export function audioExtension(file: File) {
+  const fromType = AUDIO_EXTENSIONS[file.type];
+  if (fromType) return fromType;
+  const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return AUDIO_BY_EXTENSION.has(fromName) ? fromName : null;
+}
+
+export function validateAudioFile(file: File) {
+  if (!audioExtension(file)) {
+    return "Envie um áudio MP3, M4A, WAV, OGG ou WebM.";
+  }
+  if (file.size > MAX_AUDIO_BYTES) {
+    return "O áudio passou de 8 MB. Envie um arquivo menor.";
+  }
+  return null;
+}
+
+export async function uploadAudio(supabase: SupabaseClient, folder: string, file: File) {
+  if (!/^[a-z0-9-]+$/.test(folder)) {
+    throw new Error("Pasta de upload inválida.");
+  }
+
+  const extension = audioExtension(file);
+  if (!extension) throw new Error("Envie um áudio MP3, M4A, WAV, OGG ou WebM.");
+
+  const path = `${folder}/${crypto.randomUUID()}.${extension}`;
+  const contentType =
+    file.type ||
+    (extension === "mp3" ? "audio/mpeg" : extension === "m4a" ? "audio/mp4" : `audio/${extension}`);
+  const { error } = await supabase.storage.from(ASSETS_BUCKET).upload(path, file, {
+    contentType,
+    cacheControl: "31536000",
+    upsert: false,
+  });
+
+  if (error) throw new StorageUploadError(error, "áudio");
+  return path;
+}
+
+export async function removeAudio(supabase: SupabaseClient, path: string) {
+  const cleaned = path.replace(/^\/+/, "");
+  if (!MANAGED_AUDIO_PATH.test(cleaned)) return;
   await supabase.storage.from(ASSETS_BUCKET).remove([cleaned]);
 }

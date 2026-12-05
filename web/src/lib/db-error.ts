@@ -14,8 +14,15 @@ type ErrorLike = {
 
 /** Falha no upload para o Storage, preservando o erro original. */
 export class StorageUploadError extends Error {
-  constructor(public readonly original: unknown) {
-    super("Falha ao enviar a imagem para o Storage.");
+  constructor(
+    public readonly original: unknown,
+    public readonly arquivo: "imagem" | "áudio" = "imagem",
+  ) {
+    super(
+      arquivo === "áudio"
+        ? "Falha ao enviar o áudio para o Storage."
+        : "Falha ao enviar a imagem para o Storage.",
+    );
     this.name = "StorageUploadError";
   }
 }
@@ -57,16 +64,22 @@ export function describeDbError(error: unknown, acao = "salvar") {
     const e = asErrorLike(error.original);
     const message = text(e.message);
     const status = String(e.statusCode ?? "");
+    const audio = error.arquivo === "áudio";
+    const nome = audio ? "O áudio" : "A imagem";
     if (/bucket not found/i.test(message) || status === "404") {
-      return "A imagem não foi enviada: o bucket “assets” não existe no Storage.";
+      return `${nome} não foi enviad${audio ? "o" : "a"}: o bucket “assets” não existe no Storage.`;
     }
     if (status === "403" || /row-level security|unauthorized/i.test(message)) {
-      return "A imagem não foi enviada: o Storage recusou o upload (permissão do bucket “assets”).";
+      return `${nome} não foi enviad${audio ? "o" : "a"}: o Storage recusou o upload (permissão do bucket “assets”).`;
     }
     if (status === "413" || /too large|maximum allowed size/i.test(message)) {
-      return "A imagem é maior do que o limite do Storage. Escolha uma foto menor.";
+      return audio
+        ? "O áudio é maior do que o limite do Storage. Envie um arquivo menor."
+        : "A imagem é maior do que o limite do Storage. Escolha uma foto menor.";
     }
-    return "A imagem não foi enviada para o Storage. Tente outra foto ou salve sem imagem.";
+    return audio
+      ? "O áudio não foi enviado para o Storage. Tente outro arquivo ou salve sem audiodescrição."
+      : "A imagem não foi enviada para o Storage. Tente outra foto ou salve sem imagem.";
   }
 
   const e = asErrorLike(error);

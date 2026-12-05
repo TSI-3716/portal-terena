@@ -1,4 +1,4 @@
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FieldDef } from "@/lib/admin/fields";
 import { aldeiaHref } from "@/lib/conteudo";
 import { eventoStatus, projetoStatus, statusLabel } from "@/lib/database";
@@ -10,7 +10,7 @@ export type Row = Record<string, unknown>;
 
 export type PrepareContext = {
   supabase: SupabaseClient;
-  user: User;
+  user: { id: string };
   data: Row;
   isNew: boolean;
 };
@@ -91,27 +91,56 @@ export const resources: readonly ResourceDef[] = [
     galeria: "aldeia",
     orderBy: { column: "nome", ascending: true },
     fields: [
-      { name: "nome", label: "Nome", type: "text", required: true, maxLength: 150 },
+      {
+        name: "nome",
+        label: "Nome",
+        type: "text",
+        required: true,
+        maxLength: 150,
+        wide: true,
+        section: "Sobre a aldeia",
+      },
       {
         name: "localizacao",
-        label: "Localização",
+        label: "Município",
         type: "text",
         maxLength: 255,
         placeholder: "Sidrolândia - MS",
-        description: "Use o padrão “Município - UF”: o valor aparece no mapa e no filtro.",
+        description: "Usado no filtro da lista de aldeias.",
+        section: "Sobre a aldeia",
       },
       {
         name: "data_fundacao",
         label: "Data de fundação",
         type: "date",
-        description: "Opcional: quando a aldeia foi fundada. A data de cadastro é gravada sozinha.",
+        section: "Sobre a aldeia",
       },
-      { name: "descricao", label: "Descrição", type: "textarea", wide: true },
-      fonte,
-      imagem(),
+      {
+        name: "descricao",
+        label: "Descrição",
+        type: "textarea",
+        wide: true,
+        section: "Sobre a aldeia",
+      },
+      { ...fonte, section: "Sobre a aldeia" },
+      {
+        name: "coordenadas",
+        label: "Ponto no mapa",
+        type: "point",
+        latitude: "latitude",
+        longitude: "longitude",
+        wide: true,
+        section: "Mapa",
+        description: "Clique no mapa para marcar a aldeia. Sem o ponto, ela não aparece no mapa.",
+      },
+      { ...imagem(), section: "Fotos" },
     ],
     primary: (row) => str(row, "nome") ?? "",
-    secondary: (row) => str(row, "localizacao"),
+    secondary: (row) =>
+      join(
+        str(row, "localizacao"),
+        row.latitude != null && row.longitude != null ? "marcada no mapa" : undefined,
+      ),
     publicHref: (row) =>
       aldeiaHref({ id_aldeia: Number(row.id_aldeia), nome: str(row, "nome") ?? "" }),
   },

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import type { ArtesanatoInput } from "@/lib/schemas";
-import { createClient } from "@/lib/supabase";
+import { cachePublico } from "@/lib/cache-publico";
+import { createPublicClient } from "@/lib/supabase";
 
 export const ARTESANATO_IMAGE_FOLDER = "artesanato";
 
@@ -22,8 +23,8 @@ export type Artesanato = Omit<ArtesanatoInput, "fonte"> & {
 const listColumns =
   "id_artesanato, nome, categoria, imagem, fonte";
 
-export async function listArtesanatosPublicos() {
-  const supabase = await createClient();
+export const listArtesanatosPublicos = cachePublico("artesanatos", async () => {
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("artesanato")
     .select(listColumns)
@@ -31,12 +32,12 @@ export async function listArtesanatosPublicos() {
 
   if (error) throw new Error(error.message);
   return (data ?? []) as Omit<Artesanato, "descricao">[];
-}
+});
 
-export async function getArtesanatoPublico(id: string) {
+export const getArtesanatoPublico = cachePublico("artesanato-publico", async (id: string) => {
   if (!isArtesanatoId(id)) return null;
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("artesanato")
     .select("*")
@@ -45,7 +46,7 @@ export async function getArtesanatoPublico(id: string) {
 
   if (error) throw new Error(error.message);
   return data as Artesanato | null;
-}
+});
 
 export async function listArtesanatosAdmin() {
   const { supabase } = await requireUser();
