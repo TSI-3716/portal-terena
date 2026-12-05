@@ -40,12 +40,3 @@ export const inamatyFooterLinks = [
   { href: "/aldeias/inamaty-kaxe/galeria", label: "Galeria" },
   { href: "/aldeias/inamaty-kaxe/contato", label: "Contato" },
 ] as const;
-
-/** Categorias da Cultura (slugs criados pela migration 20261126120000). */
-export const culturaLinks = [
-  { href: "/cultura/memoria-viva", label: "Memória Viva / Anciãos" },
-  { href: "/cultura/historia-terena", label: "História Terena" },
-  { href: "/cultura/lingua-terena", label: "Língua Terena" },
-  { href: "/cultura/tradicoes-e-saberes", label: "Tradições e Saberes" },
-  { href: "/cultura/calendario-cultural", label: "Calendário Cultural" },
-] as const;

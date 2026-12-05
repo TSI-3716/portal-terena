@@ -20,7 +20,7 @@ export function FooterView({ config }: { config: Configuracao }) {
 
   return (
     <footer className="mt-auto border-t-8 border-brown bg-secondary">
-      <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3 has-[.footer-inamaty]:lg:grid-cols-4">
         <div className="space-y-2">
           <h3 className="text-sm font-semibold tracking-wide text-primary">
             PORTAL TERENA
