@@ -3,6 +3,7 @@
 import Image from "next/image";
 import * as React from "react";
 
+import { Container } from "@/components/site-layout";
 import {
   Carousel,
   CarouselApi,
@@ -164,9 +165,5 @@ export function Hero({
     return content;
   }
 
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
-      {content}
-    </div>
-  );
+  return <Container className="pt-4">{content}</Container>;
 }

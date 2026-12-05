@@ -20,7 +20,7 @@ export function PageLoading({ bare = false }: { bare?: boolean }) {
       {bare ? (
         <div className="space-y-4 pt-4">{blocks}</div>
       ) : (
-        <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">{blocks}</div>
+        <div className="mx-auto w-full max-w-6xl px-5 pt-4">{blocks}</div>
       )}
     </div>
   );
