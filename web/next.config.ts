@@ -1,4 +1,8 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
 
 function supabaseStorage() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -17,6 +21,8 @@ function supabaseStorage() {
 const storage = supabaseStorage();
 
 const nextConfig: NextConfig = {
+  // O app fica em web/. Sem isto, um lockfile na pasta de cima vira a raiz.
+  turbopack: { root },
   experimental: {
     serverActions: {
       bodySizeLimit: "12mb",
