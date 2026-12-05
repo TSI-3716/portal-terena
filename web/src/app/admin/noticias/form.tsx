@@ -10,6 +10,7 @@ import {
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { useAvisoDeFormulario } from "@/components/aviso";
+import { AudioField } from "@/components/admin/audio-field";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { Button } from "@/components/ui/button";
@@ -150,6 +151,7 @@ export function NoticiaForm({
             }
           />
           <GaleriaField imagens={galeria} />
+          <AudioField currentUrl={noticia?.audio ? getPublicAssetUrl(noticia.audio) : null} />
           <Field data-invalid={Boolean(errors.data_publicacao) || undefined}>
             <FieldLabel htmlFor="data_publicacao">Data de publicação</FieldLabel>
             <FieldDescription>

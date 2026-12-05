@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   turbopack: { root },
   experimental: {
     serverActions: {
-      bodySizeLimit: "12mb",
+      bodySizeLimit: "20mb",
     },
   },
   images: {

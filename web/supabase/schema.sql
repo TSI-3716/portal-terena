@@ -6,6 +6,7 @@
 -- acrescenta noticia_aldeia (N:N), imagem_galeria, colunas fonte/criado_em/atualizado_em,
 -- slug/id_tipo_pai/ordem em tipo_conteudo e resumo/status em conteudo_aldeia.
 -- A migration 20261205160000_aldeia_coordenadas.sql acrescenta latitude e longitude.
+-- A migration 20261205180000_noticia_audio.sql acrescenta noticia.audio.
 
 CREATE TABLE public.evento (
   id_evento integer GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -64,6 +65,7 @@ CREATE TABLE public.noticia (
   resumo text,
   conteudo text,
   imagem character varying,
+  audio character varying,
   data_publicacao timestamp without time zone,
   status character varying,
   id_evento integer,

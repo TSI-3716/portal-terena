@@ -69,6 +69,8 @@ export type Noticia = {
   resumo: string | null;
   conteudo: string | null;
   imagem: string | null;
+  /** Caminho da audiodescrição no bucket, quando houver. */
+  audio?: string | null;
   data_publicacao: string | null;
   status: string | null;
   /** Id do usuário no Auth (`auth.users.id`). */

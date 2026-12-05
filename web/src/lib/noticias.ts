@@ -6,6 +6,7 @@ import { createPublicClient } from "@/lib/supabase";
 import { termoBusca } from "@/lib/text";
 
 export const NOTICIA_IMAGE_FOLDER = "noticias";
+export const NOTICIA_AUDIO_FOLDER = "noticias-audio";
 
 /** A tabela atual usa id inteiro. Uma migration antiga usava uuid. */
 export function isNoticiaId(id: string) {
@@ -17,6 +18,8 @@ export type AldeiaResumo = { id_aldeia: number; nome: string };
 export type Noticia = Omit<NoticiaInput, "id_aldeias" | "fonte"> & {
   id_noticia: string;
   imagem: string | null;
+  /** Caminho da audiodescrição no bucket, quando houver. */
+  audio?: string | null;
   fonte: string | null;
   /** Aldeias relacionadas (zero, uma ou várias). */
   aldeias: AldeiaResumo[];
