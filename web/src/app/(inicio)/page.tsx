@@ -53,45 +53,6 @@ export default async function HomePage() {
         />
         <VillageMap pontos={pontosNoMapa(aldeias)} />
       </PageSection>
-      <PageSection muted>
-        <SectionHeader
-          title="Destaques"
-          action={
-            <Button variant="outline" asChild>
-              <Link href="/noticias">Ver notícias</Link>
-            </Button>
-          }
-        />
-        <CardGrid>
-          <SiteCard
-            search="dança bate pau cultura"
-            title="Dança do Bate-Pau"
-            imageSrc={staticImage("cultura_2")}
-            imageAlt="Dança do Bate-Pau"
-            description={resumirTexto("Expressão cultural que representa força, união e respeito.")}
-            href="/cultura"
-            hrefLabel="Ver mais"
-          />
-          <SiteCard
-            search="juventude terena ação"
-            title="Juventude Terena"
-            imageSrc={staticImage("juventude_1")}
-            imageAlt="Juventude Terena"
-            description={resumirTexto("Protagonismo, aprendizado, participação e transformação.")}
-            href="/juventude"
-            hrefLabel="Conheça"
-          />
-          <SiteCard
-            search="artesanato terena"
-            title="Artesanato Terena"
-            imageSrc={staticImage("feira_p1")}
-            imageAlt="Artesanato Terena"
-            description="Valorize o trabalho das artesãs e artesãos Terena."
-            href="/artesanato"
-            hrefLabel="Conheça"
-          />
-        </CardGrid>
-      </PageSection>
       {noticias.length > 0 ? (
         <PageSection>
           <SectionHeader
