@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase";
+import { cachePublico } from "@/lib/cache-publico";
+import { createPublicClient } from "@/lib/supabase";
 import {
   removeImage,
   resolveImageUrl,
@@ -33,22 +34,35 @@ function toImagem(row: Row): ImagemGaleria {
   return { ...row, url: resolveImageUrl(row.caminho) ?? "" };
 }
 
-export async function listGaleria(
+async function queryGaleria(
+  supabase: SupabaseClient,
   entidade: EntidadeGaleria,
-  idRegistro: string | number,
-  client?: SupabaseClient,
+  idRegistro: string,
 ) {
-  const supabase = client ?? (await createClient());
   const { data, error } = await supabase
     .from("imagem_galeria")
     .select("id, caminho, legenda")
     .eq("entidade", entidade)
-    .eq("id_registro", String(idRegistro))
+    .eq("id_registro", idRegistro)
     .order("ordem")
     .order("id");
 
   if (error) throw new Error(error.message);
   return ((data ?? []) as Row[]).map(toImagem);
+}
+
+const readGaleriaPublica = cachePublico("galeria", async (entidade: EntidadeGaleria, idRegistro: string) =>
+  queryGaleria(createPublicClient(), entidade, idRegistro),
+);
+
+export async function listGaleria(
+  entidade: EntidadeGaleria,
+  idRegistro: string | number,
+  client?: SupabaseClient,
+) {
+  const id = String(idRegistro);
+  if (client) return queryGaleria(client, entidade, id);
+  return readGaleriaPublica(entidade, id);
 }
 
 /** Lê e valida os arquivos novos da galeria. Retorna erro ou a lista de arquivos. */

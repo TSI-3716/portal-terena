@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateConteudoPublico } from "@/lib/cache-publico";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { ARTESANATO_IMAGE_FOLDER, isArtesanatoId } from "@/lib/artesanato";
@@ -110,6 +111,7 @@ export async function salvarArtesanato(
     return fail(describeDbError(error, "salvar o artesanato"));
   }
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect("/admin/artesanato?ok=salvo");
 }
@@ -142,6 +144,7 @@ export async function excluirArtesanato(rawId: number | string) {
   if (data?.imagem) await removeImage(supabase, data.imagem);
   await removerArquivos(supabase, imagens);
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect("/admin/artesanato?ok=excluido");
 }

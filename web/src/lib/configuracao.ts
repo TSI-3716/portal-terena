@@ -1,6 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import type { FieldDef } from "@/lib/admin/fields";
-import { createClient } from "@/lib/supabase";
+import { createPublicClient } from "@/lib/supabase";
 
 /** Linha única de public.configuracao (id = 1). */
 export type Configuracao = {
@@ -69,10 +70,9 @@ export const CONFIGURACAO_CAMPOS: readonly FieldDef[] = [
   { name: "youtube_url", label: "YouTube", type: "url", maxLength: 500, placeholder: "https://youtube.com/@..." },
 ];
 
-/** Lê a configuração uma vez por requisição (rodapé e página de contato compartilham). */
-export const getConfiguracao = cache(async (): Promise<Configuracao> => {
+async function readConfiguracao(): Promise<Configuracao> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("configuracao")
       .select("*")
@@ -84,4 +84,13 @@ export const getConfiguracao = cache(async (): Promise<Configuracao> => {
   } catch {
     return CONFIGURACAO_PADRAO;
   }
+}
+
+/** Rodapé e contato. Cache curto: muda pouco e entra em toda página. */
+const readConfiguracaoCached = unstable_cache(readConfiguracao, ["configuracao"], {
+  revalidate: 60,
+  tags: ["configuracao"],
 });
+
+/** Uma vez por requisição, e reaproveita o resultado por um minuto. */
+export const getConfiguracao = cache(readConfiguracaoCached);

@@ -3,12 +3,15 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FooterContextColumn } from "@/components/footer-context-column";
 import { Container } from "@/components/site-layout";
 import { Separator } from "@/components/ui/separator";
-import { getConfiguracao } from "@/lib/configuracao";
+import { getConfiguracao, type Configuracao } from "@/lib/configuracao";
 import { footerLinks } from "@/lib/nav";
 import { telefoneDigitos } from "@/lib/validation";
 
 export async function Footer() {
-  const config = await getConfiguracao();
+  return <FooterView config={await getConfiguracao()} />;
+}
+
+export function FooterView({ config }: { config: Configuracao }) {
   const redes = [
     { href: config.instagram_url, label: "Instagram" },
     { href: config.facebook_url, label: "Facebook" },

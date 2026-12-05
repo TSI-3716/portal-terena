@@ -4,11 +4,19 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Rotas que exigem login. Compara por segmento: "/conta" não pega "/contato". */
 const PROTECTED_ROUTES = ["/conta", "/admin"];
 
+/** Só estas rotas consultam o Auth. O restante abre sem essa ida à rede. */
+const AUTH_ROUTES = [...PROTECTED_ROUTES, "/login"];
+
 function matchesRoute(path: string, route: string) {
   return path === route || path.startsWith(`${route}/`);
 }
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (!AUTH_ROUTES.some((route) => matchesRoute(path, route))) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -35,7 +43,6 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims);
-  const path = request.nextUrl.pathname;
 
   if (!logado && PROTECTED_ROUTES.some((route) => matchesRoute(path, route))) {
     return NextResponse.redirect(new URL("/login", request.url));

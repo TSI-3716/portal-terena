@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateConteudoPublico } from "@/lib/cache-publico";
 import { redirect } from "next/navigation";
 import type { ResourceFormState } from "@/lib/admin/fields";
 import { parseFormData } from "@/lib/admin/parse";
@@ -101,6 +102,7 @@ export async function salvarRegistro(
     return { error: describeDbError(error), fieldErrors: {}, values, attempt };
   }
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect(`/admin/${slug}?ok=salvo`);
 }
@@ -140,6 +142,7 @@ export async function excluirRegistro(slug: string, id: number) {
   if (typeof image === "string") await removeImage(supabase, image);
   await removerArquivos(supabase, imagens);
 
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
   redirect(`/admin/${slug}?ok=excluido`);
 }

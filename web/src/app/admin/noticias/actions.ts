@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
+import { revalidateConteudoPublico } from "@/lib/cache-publico";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { describeDbError } from "@/lib/db-error";
@@ -59,6 +60,7 @@ async function sincronizarAldeias(
 }
 
 function revalidarNoticias() {
+  revalidateConteudoPublico();
   revalidatePath("/", "layout");
 }
 

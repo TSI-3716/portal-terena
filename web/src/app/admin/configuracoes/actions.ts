@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ResourceFormState } from "@/lib/admin/fields";
 import { parseFormData } from "@/lib/admin/parse";
@@ -28,6 +28,7 @@ export async function salvarConfiguracao(
   }
 
   // Rodapé e página de contato aparecem em todas as páginas.
+  revalidateTag("configuracao", "max");
   revalidatePath("/", "layout");
   redirect("/admin/configuracoes?ok=salvo");
 }

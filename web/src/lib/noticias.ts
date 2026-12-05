@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import type { NoticiaInput } from "@/lib/schemas";
-import { createClient } from "@/lib/supabase";
+import { cachePublico } from "@/lib/cache-publico";
+import { createPublicClient } from "@/lib/supabase";
 import { termoBusca } from "@/lib/text";
 
 export const NOTICIA_IMAGE_FOLDER = "noticias";
@@ -42,12 +43,10 @@ function normalize<T extends NoticiaResumo>(row: Raw): T {
   return { ...rest, data_publicacao: data, aldeias } as unknown as T;
 }
 
-export async function listNoticiasPublicas(
-  busca = "",
-  limit?: number,
-  idAldeia?: number,
-) {
-  const supabase = await createClient();
+export const listNoticiasPublicas = cachePublico(
+  "noticias",
+  async (busca = "", limit?: number, idAldeia?: number) => {
+  const supabase = createPublicClient();
   const columns = idAldeia
     ? `${listColumns}, filtro:noticia_aldeia!inner(id_aldeia)`
     : listColumns;
@@ -72,12 +71,13 @@ export async function listNoticiasPublicas(
     delete row.filtro;
     return normalize<NoticiaResumo>(row);
   });
-}
+  },
+);
 
-export async function getNoticiaPublica(id: string) {
+export const getNoticiaPublica = cachePublico("noticia", async (id: string) => {
   if (!isNoticiaId(id)) return null;
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("noticia")
     .select(`*, ${aldeiasJoin}`)
@@ -87,7 +87,7 @@ export async function getNoticiaPublica(id: string) {
 
   if (error) throw new Error(error.message);
   return data ? normalize<Noticia>(data as Raw) : null;
-}
+});
 
 export async function listNoticiasAdmin() {
   const { supabase } = await requireUser();
