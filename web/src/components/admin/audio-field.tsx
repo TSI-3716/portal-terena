@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import { AudioPlayer } from "@/components/audio-player";
 import { avisarResultado } from "@/components/aviso";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -45,7 +46,7 @@ export function AudioField({
   return (
     <Field>
       <FieldLabel htmlFor={name}>Audiodescrição</FieldLabel>
-      {preview ? <audio controls preload="none" src={preview} className="w-full" /> : null}
+      {preview ? <AudioPlayer src={preview} label="Prévia da audiodescrição" /> : null}
       <Input id={name} name={name} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" onChange={onChange} />
       <FieldDescription>Opcional. MP3, M4A, WAV, OGG ou WebM, até 8 MB.</FieldDescription>
       {currentUrl && !novo ? (

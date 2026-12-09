@@ -39,7 +39,7 @@ export default async function InamatyHomePage() {
           <AudioPlayer src={audio} />
         </div>
       ) : null}
-      <PageSection contained={false}>
+      <PageSection contained={false} className={audio ? "pt-6" : undefined}>
         <SectionHeader
           title="Bem-vindo à Inamaty Kaxé"
           description="Um espaço para conhecer a comunidade, suas histórias, tradições, projetos e iniciativas."

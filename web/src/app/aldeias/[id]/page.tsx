@@ -53,7 +53,7 @@ export default async function AldeiaPage({ params }: Props) {
           <AudioPlayer src={resolveImageUrl(aldeia.audio)} />
         </Container>
       ) : null}
-      <PageSection>
+      <PageSection className={aldeia.audio ? "pt-6" : undefined}>
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <ContentCard title="Sobre a aldeia">
             <p className="whitespace-pre-wrap leading-relaxed text-pretty text-foreground/90">

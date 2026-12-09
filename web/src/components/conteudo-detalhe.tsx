@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { AudioPlayer } from "@/components/audio-player";
 import { Container } from "@/components/site-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,15 +36,7 @@ export function Fonte({ fonte }: { fonte?: string | null }) {
   );
 }
 
-/** Player da audiodescrição, sem rótulo nem fundo próprio. */
-export function AudioPlayer({ src }: { src?: string | null }) {
-  if (!src) return null;
-  return (
-    <audio controls preload="metadata" src={src} aria-label="Audiodescrição" className="w-full">
-      Seu navegador não reproduz este áudio.
-    </audio>
-  );
-}
+export { AudioPlayer };
 
 /** Imagens extras do registro, sem corte. */
 export function GaleriaPublica({ imagens, titulo }: { imagens: ImagemGaleria[]; titulo: string }) {
