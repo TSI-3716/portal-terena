@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { AudioPlayer } from "@/components/conteudo-detalhe";
 import { Hero } from "@/components/hero";
 import { SiteCard } from "@/components/site-card";
-import { PageSection, SectionHeader } from "@/components/site-layout";
+import { Container, PageSection, SectionHeader } from "@/components/site-layout";
 import {
   Card,
   CardContent,
@@ -19,7 +20,7 @@ import {
   pontosNoMapa,
 } from "@/lib/conteudo";
 import { staticImage } from "@/lib/images";
-import { resolveImageUrl } from "@/lib/storage";
+import { getPublicAssetUrl, resolveImageUrl } from "@/lib/storage";
 
 function resumirTexto(texto: string | null | undefined, limite = 140) {
   const limpo = (texto ?? "").trim().replace(/\s+/g, " ");
@@ -50,7 +51,13 @@ export default async function AldeiasPage({
         description="O povo Terena vive em diferentes aldeias localizadas em Mato Grosso do Sul. Conheça onde estamos."
         imageSrc={staticImage("aldeias_hero")}
       />
-      <PageSection>
+      <Container className="pt-6">
+        <AudioPlayer
+          src={getPublicAssetUrl("aldeias-audio/inicial.mp3")}
+          label="Áudio das aldeias"
+        />
+      </Container>
+      <PageSection className="pt-6">
         <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
           <VillageMap pontos={pontosNoMapa(aldeias)} />
           <Card>
@@ -88,7 +95,6 @@ export default async function AldeiasPage({
             {aldeias.map((aldeia) => (
               <SiteCard
                 key={aldeia.id_aldeia}
-                search={`${aldeia.nome} ${aldeia.localizacao ?? ""}`}
                 meta={aldeia.localizacao ?? undefined}
                 title={aldeia.nome}
                 description={resumirTexto(aldeia.descricao, 140)}

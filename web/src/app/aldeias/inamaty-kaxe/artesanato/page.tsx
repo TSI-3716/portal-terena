@@ -24,7 +24,6 @@ export default async function InamatyArtesanatoPage() {
           {artesanatos.map((artesanato) => (
             <SiteCard
               key={artesanato.id_artesanato}
-              search={`${artesanato.nome} ${artesanato.categoria}`}
               meta={artesanato.categoria}
               title={artesanato.nome}
               href={`/artesanato/${artesanato.id_artesanato}`}

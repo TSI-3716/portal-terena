@@ -10,7 +10,6 @@ export function ProjetoCard({ projeto }: { projeto: Projeto }) {
 
   return (
     <SiteCard
-      search={`${projeto.titulo} ${projeto.descricao ?? ""} ${projeto.objetivo ?? ""}`}
       meta={statusLabel(projetoStatus, situacaoProjeto(projeto))?.toUpperCase()}
       title={projeto.titulo}
       description={projeto.descricao || projeto.objetivo}

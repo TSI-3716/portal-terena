@@ -26,11 +26,7 @@ export default async function InamatyProjetosPage() {
             {projetos.map((projeto) => {
               const situacao = statusLabel(projetoStatus, projeto.status);
               return (
-                <div
-                  key={projeto.id_projeto}
-                  data-search={`${projeto.titulo} ${projeto.descricao ?? ""}`}
-                >
-                  <ContentCard title={projeto.titulo}>
+                <ContentCard key={projeto.id_projeto} title={projeto.titulo}>
                     {situacao ? <Badge variant="secondary">{situacao}</Badge> : null}
                     {projeto.descricao ? <p>{projeto.descricao}</p> : null}
                     {projeto.objetivo ? (
@@ -39,8 +35,7 @@ export default async function InamatyProjetosPage() {
                         {projeto.objetivo}
                       </p>
                     ) : null}
-                  </ContentCard>
-                </div>
+                </ContentCard>
               );
             })}
           </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Home, Leaf, Newspaper, Sparkles, Users } from "lucide-react";
+import { AudioPlayer } from "@/components/conteudo-detalhe";
 import { Hero } from "@/components/hero";
 import { SiteCard } from "@/components/site-card";
 import { PageSection, SectionHeader } from "@/components/site-layout";
@@ -13,11 +14,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getInamaty } from "@/lib/conteudo";
 import { staticImage } from "@/lib/images";
+import { resolveImageUrl } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "Inamaty Kaxé" };
 
-export default function InamatyHomePage() {
+export default async function InamatyHomePage() {
+  const aldeia = await getInamaty();
+  const audio = resolveImageUrl(aldeia?.audio);
+
   return (
     <>
       <Hero
@@ -28,7 +34,12 @@ export default function InamatyHomePage() {
         imageSrc={staticImage("inamaty_hero")}
         imageAlt="Aldeia Inamaty Kaxé"
       />
-      <PageSection contained={false}>
+      {audio ? (
+        <div className="mt-6">
+          <AudioPlayer src={audio} />
+        </div>
+      ) : null}
+      <PageSection contained={false} className={audio ? "pt-6" : undefined}>
         <SectionHeader
           title="Bem-vindo à Inamaty Kaxé"
           description="Um espaço para conhecer a comunidade, suas histórias, tradições, projetos e iniciativas."

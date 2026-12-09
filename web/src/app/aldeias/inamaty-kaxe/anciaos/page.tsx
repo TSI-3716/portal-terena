@@ -46,7 +46,6 @@ export default function InamatyAnciaosPage() {
           {anciaos.map((anciao) => (
             <SiteCard
               key={anciao.nome}
-              search={`${anciao.nome} ${anciao.descricao}`}
               title={anciao.nome}
               description={anciao.descricao}
               imageSrc={anciao.imagem}

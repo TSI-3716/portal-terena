@@ -25,17 +25,13 @@ export default async function InamatyEventosPage() {
           <div className="grid gap-4 md:grid-cols-3">
             {eventos.map((evento) => {
               const situacao = statusLabel(eventoStatus, evento.status);
-              const detalhes = [evento.descricao, evento.local].filter(Boolean).join(" ");
               return (
-                <div
+                <ContentCard
                   key={evento.id_evento}
-                  data-search={`${evento.titulo} ${detalhes}`}
+                  className="h-full"
+                  meta={formatDayMonth(evento.data_evento) || situacao}
+                  title={evento.titulo}
                 >
-                  <ContentCard
-                    className="h-full"
-                    meta={formatDayMonth(evento.data_evento) || situacao}
-                    title={evento.titulo}
-                  >
                     {evento.descricao ? <p>{evento.descricao}</p> : null}
                     {evento.local ? (
                       <p>
@@ -47,8 +43,7 @@ export default async function InamatyEventosPage() {
                         <strong className="text-primary">Situação:</strong> {situacao}
                       </p>
                     ) : null}
-                  </ContentCard>
-                </div>
+                </ContentCard>
               );
             })}
           </div>

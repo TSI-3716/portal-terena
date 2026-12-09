@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useActionState, useState } from "react";
+import { Fragment, useActionState, useId, useState, type ReactNode } from "react";
+import { FormAcoes } from "@/components/admin/form-acoes";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { MapaPonto } from "@/components/admin/mapa-ponto";
+import { AudioField } from "@/components/admin/audio-field";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { useAvisoDeFormulario } from "@/components/aviso";
@@ -48,18 +50,23 @@ export function ResourceForm({
   initialValues,
   options,
   imageUrl,
+  audioUrl,
   cancelHref,
   galeria,
+  excluir,
 }: {
   action: (state: ResourceFormState, formData: FormData) => Promise<ResourceFormState>;
   fields: readonly FieldDef[];
   initialValues: FormValues;
   options: Record<string, Option[]>;
   imageUrl?: string | null;
+  audioUrl?: string | null;
   cancelHref: string;
   /** Imagens atuais da galeria; undefined quando o cadastro não tem galeria. */
   galeria?: GaleriaItem[];
+  excluir?: ReactNode;
 }) {
+  const formId = useId();
   const [state, formAction, pending] = useActionState(action, null);
   const [local, setLocal] = useState<FormValues | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -120,6 +127,7 @@ export function ResourceForm({
       field.wide ||
       field.type === "textarea" ||
       field.type === "image" ||
+      field.type === "audio" ||
       field.type === "point";
     const className = cn(wide && "sm:col-span-2");
 
@@ -136,6 +144,15 @@ export function ResourceForm({
               ) : null}
             </>
           ) : null}
+        </div>
+      );
+    }
+
+    if (field.type === "audio") {
+      return (
+        <div key={field.name} className={className}>
+          <AudioField name={field.name} currentUrl={audioUrl} />
+          {error ? <FieldError>{error}</FieldError> : null}
         </div>
       );
     }
@@ -288,21 +305,9 @@ export function ResourceForm({
     );
   }
 
-  function acoes(naGrade: boolean) {
-    return (
-      <div className={cn("flex flex-wrap gap-2", naGrade && "sm:col-span-2")}>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Salvando..." : "Salvar"}
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href={cancelHref}>Cancelar</Link>
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <form action={formAction} key={state?.attempt ?? 0} className="max-w-3xl">
+    <div className="max-w-3xl">
+    <form id={formId} action={formAction} key={state?.attempt ?? 0}>
       <FormPendingOverlay />
       {comSecoes ? (
         <FieldGroup>
@@ -317,17 +322,24 @@ export function ResourceForm({
               </FieldSet>
             </Fragment>
           ))}
-          {acoes(false)}
         </FieldGroup>
       ) : (
         grupos.map((grupo, index) => (
           <FieldGroup key={index} className="gap-5 sm:grid sm:grid-cols-2">
             {grupo.fields.map((field) => renderCampo(field))}
-            {index === grupos.length - 1 ? acoes(true) : null}
           </FieldGroup>
         ))
       )}
     </form>
+    <FormAcoes excluir={excluir}>
+      <Button type="submit" form={formId} disabled={pending}>
+        {pending ? "Salvando..." : "Salvar"}
+      </Button>
+      <Button variant="outline" asChild>
+        <Link href={cancelHref}>Cancelar</Link>
+      </Button>
+    </FormAcoes>
+    </div>
   );
 }
 
@@ -344,7 +356,7 @@ function gruposDeCampos(fields: readonly FieldDef[]) {
 function toFormData(fields: readonly FieldDef[], values: FormValues) {
   const data = new FormData();
   for (const field of fields) {
-    if (field.type === "image") continue;
+    if (field.type === "image" || field.type === "audio") continue;
     if (field.type === "point") {
       data.set(field.latitude, values[field.latitude] ?? "");
       data.set(field.longitude, values[field.longitude] ?? "");

@@ -70,17 +70,20 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
         initialValues={initialValues}
         options={options}
         imageUrl={typeof imageValue === "string" ? resolveImageUrl(imageValue) : null}
+        audioUrl={
+          typeof row.audio === "string" ? resolveImageUrl(row.audio) : null
+        }
         cancelHref={`/admin/${resource.slug}`}
         galeria={galeria}
+        excluir={
+          <ConfirmButton
+            action={excluirRegistro.bind(null, resource.slug, id)}
+            message="Excluir este registro? Essa ação não pode ser desfeita."
+          >
+            Excluir
+          </ConfirmButton>
+        }
       />
-      <div className="mt-4">
-        <ConfirmButton
-          action={excluirRegistro.bind(null, resource.slug, id)}
-          message="Excluir este registro? Essa ação não pode ser desfeita."
-        >
-          Excluir
-        </ConfirmButton>
-      </div>
     </>
   );
 }

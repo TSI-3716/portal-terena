@@ -5,7 +5,6 @@ import { resolveImageUrl } from "@/lib/storage";
 export function ArtesanatoCard({ peca }: { peca: Artesanato }) {
   return (
     <SiteCard
-      search={`${peca.nome} ${peca.categoria ?? ""} ${peca.descricao ?? ""} artesanato`}
       meta={peca.categoria ?? undefined}
       title={peca.nome}
       description={peca.descricao}

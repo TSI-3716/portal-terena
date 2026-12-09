@@ -17,7 +17,7 @@ function lower(label: string) {
 
 /**
  * Valida e converte o FormData de acordo com as definições de campo.
- * Campos de imagem são tratados à parte (upload para o Storage).
+ * Imagem e áudio são tratados à parte (upload para o Storage).
  */
 export function parseFormData(fields: readonly FieldDef[], formData: FormData): ParseResult {
   const data: Record<string, unknown> = {};
@@ -25,7 +25,7 @@ export function parseFormData(fields: readonly FieldDef[], formData: FormData): 
   const values: FormValues = {};
 
   for (const field of fields) {
-    if (field.type === "image") continue;
+    if (field.type === "image" || field.type === "audio") continue;
 
     if (field.type === "point") {
       const latRaw = formData.get(field.latitude);

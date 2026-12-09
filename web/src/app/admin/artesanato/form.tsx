@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { excluirArtesanato, salvarArtesanato } from "@/app/admin/artesanato/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormAcoes } from "@/components/admin/form-acoes";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { useAvisoDeFormulario } from "@/components/aviso";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
@@ -43,6 +44,7 @@ export function ArtesanatoForm({
   artesanato?: Artesanato;
   galeria?: GaleriaItem[];
 }) {
+  const formId = useId();
   const [state, action, pending] = useActionState(salvarArtesanato, null);
   const [values, setValues] = useState({
     nome: artesanato?.nome ?? "",
@@ -76,7 +78,7 @@ export function ArtesanatoForm({
 
   return (
     <div className="max-w-2xl">
-      <form action={action}>
+      <form id={formId} action={action}>
         <FormPendingOverlay />
         <input type="hidden" name="id_artesanato" value={artesanato?.id_artesanato ?? ""} />
         <FieldGroup>
@@ -145,26 +147,27 @@ export function ArtesanatoForm({
             }
           />
           <GaleriaField imagens={galeria} />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? "Salvando..." : "Salvar"}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/admin/artesanato">Cancelar</Link>
-            </Button>
-          </div>
         </FieldGroup>
       </form>
-      {artesanato ? (
-        <div className="mt-2">
-          <ConfirmButton
-            action={excluirArtesanato.bind(null, artesanato.id_artesanato)}
-            message="Excluir este artesanato?"
-          >
-            Excluir
-          </ConfirmButton>
-        </div>
-      ) : null}
+      <FormAcoes
+        excluir={
+          artesanato ? (
+            <ConfirmButton
+              action={excluirArtesanato.bind(null, artesanato.id_artesanato)}
+              message="Excluir este artesanato?"
+            >
+              Excluir
+            </ConfirmButton>
+          ) : undefined
+        }
+      >
+        <Button type="submit" form={formId} disabled={pending}>
+          {pending ? "Salvando..." : "Salvar"}
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/admin/artesanato">Cancelar</Link>
+        </Button>
+      </FormAcoes>
     </div>
   );
 }

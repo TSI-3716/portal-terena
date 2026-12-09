@@ -35,6 +35,8 @@ export type ResourceDef = {
   publicHref?: (row: Row) => string | undefined;
   /** Pasta do bucket "assets" para as imagens enviadas. */
   imageFolder?: string;
+  /** Pasta do bucket "assets" para a audiodescrição. */
+  audioFolder?: string;
   /** Ajustes finais antes de gravar (ex.: preencher o autor da notícia). */
   prepare?: (ctx: PrepareContext) => Promise<Row>;
   /** Mensagem quando a exclusão é barrada por chave estrangeira. */
@@ -88,6 +90,7 @@ export const resources: readonly ResourceDef[] = [
     newLabel: "Nova aldeia",
     editLabel: "Editar aldeia",
     imageFolder: "aldeias",
+    audioFolder: "aldeias-audio",
     galeria: "aldeia",
     orderBy: { column: "nome", ascending: true },
     fields: [
@@ -119,6 +122,13 @@ export const resources: readonly ResourceDef[] = [
         name: "descricao",
         label: "Descrição",
         type: "textarea",
+        wide: true,
+        section: "Sobre a aldeia",
+      },
+      {
+        name: "audio",
+        label: "Audiodescrição",
+        type: "audio",
         wide: true,
         section: "Sobre a aldeia",
       },

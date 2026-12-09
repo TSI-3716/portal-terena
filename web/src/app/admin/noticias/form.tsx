@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import {
   excluirNoticia,
   type NoticiaFormValues,
   salvarNoticia,
 } from "@/app/admin/noticias/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormAcoes } from "@/components/admin/form-acoes";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { useAvisoDeFormulario } from "@/components/aviso";
 import { AudioField } from "@/components/admin/audio-field";
@@ -49,6 +50,7 @@ export function NoticiaForm({
   aldeias: { id_aldeia: number; nome: string }[];
   galeria?: GaleriaItem[];
 }) {
+  const formId = useId();
   const [state, action, pending] = useActionState(salvarNoticia, null);
   const [values, setValues] = useState<NoticiaFormValues>({
     titulo: noticia?.titulo ?? "",
@@ -104,7 +106,7 @@ export function NoticiaForm({
 
   return (
     <div className="max-w-2xl">
-      <form action={action}>
+      <form id={formId} action={action}>
         <FormPendingOverlay />
         <input type="hidden" name="id_noticia" value={noticia?.id_noticia ?? ""} />
         <FieldGroup>
@@ -231,26 +233,27 @@ export function NoticiaForm({
             </NativeSelect>
             {errors.status ? <FieldError>{errors.status}</FieldError> : null}
           </Field>
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? "Salvando..." : "Salvar"}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/admin/noticias">Cancelar</Link>
-            </Button>
-          </div>
         </FieldGroup>
       </form>
-      {noticia ? (
-        <div className="mt-2">
-          <ConfirmButton
-            action={excluirNoticia.bind(null, noticia.id_noticia)}
-            message="Excluir esta notícia?"
-          >
-            Excluir
-          </ConfirmButton>
-        </div>
-      ) : null}
+      <FormAcoes
+        excluir={
+          noticia ? (
+            <ConfirmButton
+              action={excluirNoticia.bind(null, noticia.id_noticia)}
+              message="Excluir esta notícia?"
+            >
+              Excluir
+            </ConfirmButton>
+          ) : undefined
+        }
+      >
+        <Button type="submit" form={formId} disabled={pending}>
+          {pending ? "Salvando..." : "Salvar"}
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/admin/noticias">Cancelar</Link>
+        </Button>
+      </FormAcoes>
     </div>
   );
 }
