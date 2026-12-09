@@ -71,7 +71,7 @@ export function SiteCard({
         ) : null}
         <CardTitle className="line-clamp-2 leading-snug text-primary">{titulo}</CardTitle>
         {resumo ? (
-          <CardDescription className="line-clamp-3">{resumo}</CardDescription>
+          <CardDescription className="line-clamp-3 text-justify">{resumo}</CardDescription>
         ) : null}
       </CardHeader>
       {details ? (

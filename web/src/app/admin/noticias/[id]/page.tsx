@@ -5,7 +5,7 @@ import { NoticiaForm } from "@/app/admin/noticias/form";
 import { Carimbos } from "@/components/admin/carimbos";
 import { PageHeading } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
-import { listAldeias } from "@/lib/conteudo";
+import { listAldeiasAdmin } from "@/lib/admin/aldeias";
 import { listGaleria } from "@/lib/galeria";
 import { getNoticiaAdmin } from "@/lib/noticias";
 
@@ -17,7 +17,7 @@ export default async function EditarNoticiaPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [noticia, aldeias] = await Promise.all([getNoticiaAdmin(id), listAldeias()]);
+  const [noticia, aldeias] = await Promise.all([getNoticiaAdmin(id), listAldeiasAdmin()]);
   if (!noticia) notFound();
   const galeria = await listGaleria("noticia", noticia.id_noticia);
 
