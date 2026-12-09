@@ -70,6 +70,9 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
         initialValues={initialValues}
         options={options}
         imageUrl={typeof imageValue === "string" ? resolveImageUrl(imageValue) : null}
+        audioUrl={
+          typeof row.audio === "string" ? resolveImageUrl(row.audio) : null
+        }
         cancelHref={`/admin/${resource.slug}`}
         galeria={galeria}
       />

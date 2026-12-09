@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useActionState, useState } from "react";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { MapaPonto } from "@/components/admin/mapa-ponto";
+import { AudioField } from "@/components/admin/audio-field";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
 import { useAvisoDeFormulario } from "@/components/aviso";
@@ -48,6 +49,7 @@ export function ResourceForm({
   initialValues,
   options,
   imageUrl,
+  audioUrl,
   cancelHref,
   galeria,
 }: {
@@ -56,6 +58,7 @@ export function ResourceForm({
   initialValues: FormValues;
   options: Record<string, Option[]>;
   imageUrl?: string | null;
+  audioUrl?: string | null;
   cancelHref: string;
   /** Imagens atuais da galeria; undefined quando o cadastro não tem galeria. */
   galeria?: GaleriaItem[];
@@ -120,6 +123,7 @@ export function ResourceForm({
       field.wide ||
       field.type === "textarea" ||
       field.type === "image" ||
+      field.type === "audio" ||
       field.type === "point";
     const className = cn(wide && "sm:col-span-2");
 
@@ -136,6 +140,15 @@ export function ResourceForm({
               ) : null}
             </>
           ) : null}
+        </div>
+      );
+    }
+
+    if (field.type === "audio") {
+      return (
+        <div key={field.name} className={className}>
+          <AudioField name={field.name} currentUrl={audioUrl} />
+          {error ? <FieldError>{error}</FieldError> : null}
         </div>
       );
     }
@@ -344,7 +357,7 @@ function gruposDeCampos(fields: readonly FieldDef[]) {
 function toFormData(fields: readonly FieldDef[], values: FormValues) {
   const data = new FormData();
   for (const field of fields) {
-    if (field.type === "image") continue;
+    if (field.type === "image" || field.type === "audio") continue;
     if (field.type === "point") {
       data.set(field.latitude, values[field.latitude] ?? "");
       data.set(field.longitude, values[field.longitude] ?? "");

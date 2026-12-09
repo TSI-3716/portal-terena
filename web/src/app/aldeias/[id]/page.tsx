@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AldeiaContatos } from "@/components/aldeia-contatos";
 import { ContentCard, InfoList } from "@/components/content-blocks";
-import { FonteValor, GaleriaPublica } from "@/components/conteudo-detalhe";
+import { AudioPlayer, FonteValor, GaleriaPublica } from "@/components/conteudo-detalhe";
 import { Hero } from "@/components/hero";
 import { NoticiaList } from "@/components/noticia-list";
-import { PageSection, SectionHeader } from "@/components/site-layout";
+import { Container, PageSection, SectionHeader } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
 import {
   INAMATY_HREF,
@@ -48,6 +48,11 @@ export default async function AldeiaPage({ params }: Props) {
         imageSrc={resolveImageUrl(aldeia.imagem)}
         imageAlt={aldeia.nome}
       />
+      {aldeia.audio ? (
+        <Container className="pt-6">
+          <AudioPlayer src={resolveImageUrl(aldeia.audio)} />
+        </Container>
+      ) : null}
       <PageSection>
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <ContentCard title="Sobre a aldeia">

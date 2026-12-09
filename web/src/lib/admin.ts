@@ -28,7 +28,7 @@ export const adminSections = [
   {
     href: "/admin/aldeias",
     title: "Aldeias",
-    description: "Nome, município, ponto no mapa, descrição e foto de cada aldeia.",
+    description: "Nome, município, ponto no mapa, descrição, audiodescrição e foto de cada aldeia.",
   },
   {
     href: "/admin/contatos-aldeia",

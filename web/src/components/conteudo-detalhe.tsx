@@ -35,6 +35,16 @@ export function Fonte({ fonte }: { fonte?: string | null }) {
   );
 }
 
+/** Player da audiodescrição, sem rótulo nem fundo próprio. */
+export function AudioPlayer({ src }: { src?: string | null }) {
+  if (!src) return null;
+  return (
+    <audio controls preload="metadata" src={src} aria-label="Audiodescrição" className="w-full">
+      Seu navegador não reproduz este áudio.
+    </audio>
+  );
+}
+
 /** Imagens extras do registro, sem corte. */
 export function GaleriaPublica({ imagens, titulo }: { imagens: ImagemGaleria[]; titulo: string }) {
   if (imagens.length === 0) return null;
@@ -110,11 +120,7 @@ export function ConteudoDetalhe({
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary md:text-4xl">
             {titulo}
           </h1>
-          {audio ? (
-            <audio controls preload="metadata" src={audio} aria-label="Audiodescrição" className="w-full">
-              Seu navegador não reproduz este áudio.
-            </audio>
-          ) : null}
+          <AudioPlayer src={audio} />
           {meta ? <div className="text-sm text-muted-foreground">{meta}</div> : null}
           {resumo ? <p className="text-lg leading-relaxed text-muted-foreground">{resumo}</p> : null}
         </header>
