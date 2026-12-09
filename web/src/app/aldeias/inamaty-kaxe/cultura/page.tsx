@@ -48,7 +48,6 @@ export default function InamatyCulturaPage() {
           {temas.map((tema) => (
             <SiteCard
               key={tema.titulo}
-              search={`${tema.titulo} ${tema.descricao}`}
               title={tema.titulo}
               description={tema.descricao}
               imageSrc={tema.imagem}

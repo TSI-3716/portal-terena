@@ -95,7 +95,6 @@ export default async function AldeiasPage({
             {aldeias.map((aldeia) => (
               <SiteCard
                 key={aldeia.id_aldeia}
-                search={`${aldeia.nome} ${aldeia.localizacao ?? ""}`}
                 meta={aldeia.localizacao ?? undefined}
                 title={aldeia.nome}
                 description={resumirTexto(aldeia.descricao, 140)}

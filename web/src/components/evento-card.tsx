@@ -8,7 +8,6 @@ export function EventoCard({ evento }: { evento: Evento }) {
 
   return (
     <SiteCard
-      search={`${evento.titulo} ${evento.descricao ?? ""} ${evento.local ?? ""}`}
       meta={formatDate(evento.data_evento) || undefined}
       title={evento.titulo}
       description={evento.descricao}

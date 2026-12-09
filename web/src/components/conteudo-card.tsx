@@ -20,7 +20,6 @@ export function ConteudoCard({
 
   return (
     <SiteCard
-      search={`${conteudo.titulo} ${conteudo.resumo ?? ""}`}
       meta={[tipo?.nome, data].filter(Boolean).join(" · ") || undefined}
       title={conteudo.titulo}
       description={conteudo.resumo || conteudo.descricao}
