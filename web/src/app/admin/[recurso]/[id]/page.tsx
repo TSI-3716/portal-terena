@@ -75,15 +75,15 @@ export default async function EditarRegistroPage({ params, searchParams }: Props
         }
         cancelHref={`/admin/${resource.slug}`}
         galeria={galeria}
+        excluir={
+          <ConfirmButton
+            action={excluirRegistro.bind(null, resource.slug, id)}
+            message="Excluir este registro? Essa ação não pode ser desfeita."
+          >
+            Excluir
+          </ConfirmButton>
+        }
       />
-      <div className="mt-4">
-        <ConfirmButton
-          action={excluirRegistro.bind(null, resource.slug, id)}
-          message="Excluir este registro? Essa ação não pode ser desfeita."
-        >
-          Excluir
-        </ConfirmButton>
-      </div>
     </>
   );
 }
