@@ -23,7 +23,7 @@ export default function InamatyJuventudePage() {
             fortalecer a voz das novas gerações.
           </p>
           <WideImage
-            src={staticImage("juventude_hero")}
+            src={staticImage("juventude_hero2")}
             alt="Jovens Terena reunidos"
             className="mt-4"
           />

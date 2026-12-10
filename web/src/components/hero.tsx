@@ -21,6 +21,7 @@ type HeroSlide = {
   description: string;
   imageSrc?: string;
   imageAlt?: string;
+  imageClassName?: string;
 };
 
 type HeroProps = {
@@ -29,6 +30,7 @@ type HeroProps = {
   description?: string;
   imageSrc?: string;
   imageAlt?: string;
+  imageClassName?: string;
   contained?: boolean;
   slides?: HeroSlide[];
 };
@@ -58,7 +60,7 @@ function HeroPanel({
           fill
           preload={priority}
           sizes="(max-width: 768px) 100vw, 1152px"
-          className="object-cover object-center"
+          className={cn("object-cover object-center", slide.imageClassName)}
         />
       ) : null}
       <div
@@ -163,6 +165,7 @@ export function Hero({
   description = "",
   imageSrc,
   imageAlt = "",
+  imageClassName,
   contained = true,
   slides,
 }: HeroProps) {
@@ -171,7 +174,9 @@ export function Hero({
     <HeroCarousel slides={slides} />
   ) : (
     <HeroPanel
-      slide={slides?.[0] ?? { eyebrow, title, description, imageSrc, imageAlt }}
+      slide={
+        slides?.[0] ?? { eyebrow, title, description, imageSrc, imageAlt, imageClassName }
+      }
       heading
       priority
     />

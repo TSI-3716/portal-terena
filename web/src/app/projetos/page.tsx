@@ -35,7 +35,7 @@ export default async function ProjetosPage({
         eyebrow="Iniciativas que transformam"
         title="Projetos Terena"
         description="Conheça iniciativas que fortalecem nossas aldeias, valorizam nossa cultura e promovem desenvolvimento sustentável."
-        imageSrc={staticImage("projetos_hero")}
+        imageSrc={staticImage("projetos_hero2")}
       />
       <Listagem
         destaquesTitulo="Projetos em destaque"

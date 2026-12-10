@@ -6,7 +6,7 @@ export const imageNames = [
   "aldeias_1",
   "aldeias_2",
   "aldeias_3",
-  "aldeias_hero",
+  "aldeias_hero2",
   "carrossel_1",
   "carrossel_2",
   "carrossel_3",
@@ -14,7 +14,8 @@ export const imageNames = [
   "cultura_1",
   "cultura_2",
   "cultura_3",
-  "cultura_hero",
+  "cultura_hero2",
+  "eventos_hero",
   "feira_1",
   "feira_2",
   "feira_3",
@@ -29,7 +30,7 @@ export const imageNames = [
   "juventude_1",
   "juventude_2",
   "juventude_3",
-  "juventude_hero",
+  "juventude_hero2",
   "noticias_1",
   "noticias_2",
   "noticias_3",
@@ -39,7 +40,7 @@ export const imageNames = [
   "projetos_1",
   "projetos_2",
   "projetos_3",
-  "projetos_hero",
+  "projetos_hero2",
 ] as const;
 
 export type ImageName = (typeof imageNames)[number];
