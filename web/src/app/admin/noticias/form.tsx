@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import {
   excluirNoticia,
   type NoticiaFormValues,
@@ -182,21 +183,36 @@ export function NoticiaForm({
             {opcoes.length === 0 ? (
               <FieldDescription>Nenhuma aldeia cadastrada ainda.</FieldDescription>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {opcoes.map((aldeia) => {
-                  const id = String(aldeia.id_aldeia);
-                  return (
-                    <label key={id} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        name="id_aldeias"
-                        value={id}
-                        checked={values.id_aldeias.includes(id)}
-                        onCheckedChange={(next) => toggleAldeia(id, next === true)}
-                      />
-                      {aldeia.nome}
-                    </label>
-                  );
-                })}
+              <div className="relative">
+                <details className="group">
+                  <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                    <span className="truncate">
+                      {values.id_aldeias.length === 0
+                        ? "Selecionar aldeias"
+                        : opcoes
+                            .filter((aldeia) => values.id_aldeias.includes(String(aldeia.id_aldeia)))
+                            .map((aldeia) => aldeia.nome)
+                            .join(", ")}
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
+                    {opcoes.map((aldeia) => {
+                      const id = String(aldeia.id_aldeia);
+                      return (
+                        <label key={id} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-sm hover:bg-accent">
+                          <Checkbox
+                            name="id_aldeias"
+                            value={id}
+                            checked={values.id_aldeias.includes(id)}
+                            onCheckedChange={(next) => toggleAldeia(id, next === true)}
+                          />
+                          {aldeia.nome}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </details>
               </div>
             )}
             {errors.id_aldeias ? <FieldError>{errors.id_aldeias}</FieldError> : null}

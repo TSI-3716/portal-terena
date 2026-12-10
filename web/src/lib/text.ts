@@ -1,6 +1,6 @@
 export const LIMITE_DESCRICAO_CARD = 140;
 /** Tamanho padrão do resumo exibido nos cards e nos resultados de busca. */
-export const RESUMO_MAX = 160;
+export const RESUMO_MAX = 100;
 
 export function resumirTexto(texto: string, limite = LIMITE_DESCRICAO_CARD): string {
   const limpo = texto.trim();
@@ -16,9 +16,12 @@ export function resumir(texto: string | null | undefined, max = RESUMO_MAX) {
   const limpo = (texto ?? "").replace(/\s+/g, " ").trim();
   if (limpo.length <= max) return limpo;
 
-  const corte = limpo.slice(0, max + 1);
+  const tamanhoBase = Math.max(0, max - 1);
+  const corte = limpo.slice(0, tamanhoBase + 1);
   const ultimoEspaco = corte.lastIndexOf(" ");
-  const base = ultimoEspaco > max * 0.6 ? corte.slice(0, ultimoEspaco) : limpo.slice(0, max);
+  const base = ultimoEspaco > tamanhoBase * 0.6
+    ? corte.slice(0, ultimoEspaco)
+    : limpo.slice(0, tamanhoBase);
   return `${base.replace(/[\s.,;:!?-]+$/, "")}…`;
 }
 
