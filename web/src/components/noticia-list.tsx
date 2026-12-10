@@ -21,7 +21,6 @@ export function NoticiaList({
       {noticias.map((noticia) => (
         <SiteCard
           key={noticia.id_noticia}
-          search={`${noticia.titulo} ${noticia.resumo}`}
           meta={formatDate(noticia.data_publicacao) || undefined}
           title={noticia.titulo}
           description={noticia.resumo}

@@ -11,6 +11,8 @@ export type Aldeia = {
   latitude: number | null;
   longitude: number | null;
   imagem: string | null;
+  /** Caminho da audiodescrição no bucket, quando houver. */
+  audio?: string | null;
   data_fundacao: string | null;
   fonte?: string | null;
   criado_em?: string;

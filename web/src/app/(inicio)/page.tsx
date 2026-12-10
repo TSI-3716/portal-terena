@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { AudioPlayer } from "@/components/conteudo-detalhe";
 import { Hero } from "@/components/hero";
 import { NoticiaList } from "@/components/noticia-list";
 import { CardGrid, SiteCard } from "@/components/site-card";
-import { PageSection, SectionHeader } from "@/components/site-layout";
+import { Container, PageSection, SectionHeader } from "@/components/site-layout";
 import { Button } from "@/components/ui/button";
 import { VillageMap } from "@/components/village-map-client";
 import { staticImage } from "@/lib/images";
 import { listAldeias, pontosNoMapa } from "@/lib/conteudo";
 import { listNoticiasPublicas } from "@/lib/noticias";
+import { getPublicAssetUrl } from "@/lib/storage";
 import { resumirTexto } from "@/lib/text";
 
 export default async function HomePage() {
@@ -40,8 +42,14 @@ export default async function HomePage() {
           },
         ]}
       />
+      <Container className="pt-6">
+        <AudioPlayer
+          src={getPublicAssetUrl("pagina-inicial-audio/inicial.mp3")}
+          label="Áudio da página inicial"
+        />
+      </Container>
 
-      <PageSection>
+      <PageSection className="pt-6">
         <SectionHeader
           title="Nossas Aldeias"
           description="Explore nossas aldeias no mapa e conheça onde estamos."

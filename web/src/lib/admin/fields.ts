@@ -20,7 +20,7 @@ type FieldBase = {
 
 export type FieldDef =
   | (FieldBase & {
-      type: "text" | "email" | "tel" | "url" | "textarea" | "date" | "datetime" | "money" | "image";
+      type: "text" | "email" | "tel" | "url" | "textarea" | "date" | "datetime" | "money" | "image" | "audio";
     })
   | (FieldBase & { type: "boolean"; defaultValue?: boolean })
   | (FieldBase & { type: "select"; options: readonly Option[] })
@@ -64,7 +64,7 @@ export function valoresIniciais(
 ): FormValues {
   const values: FormValues = {};
   for (const field of fields) {
-    if (field.type === "image") continue;
+    if (field.type === "image" || field.type === "audio") continue;
     if (field.type === "point") {
       values[field.latitude] = textoCoordenada(row[field.latitude]);
       values[field.longitude] = textoCoordenada(row[field.longitude]);

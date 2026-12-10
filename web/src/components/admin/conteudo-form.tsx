@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import {
   type ConteudoFormState,
   type ConteudoFormValues,
@@ -9,6 +9,7 @@ import {
   salvarConteudo,
 } from "@/app/admin/conteudos/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { FormAcoes } from "@/components/admin/form-acoes";
 import { FormPendingOverlay } from "@/components/admin/form-pending-overlay";
 import { GaleriaField, type GaleriaItem } from "@/components/admin/galeria-field";
 import { ImageField } from "@/components/admin/image-field";
@@ -59,6 +60,7 @@ export function ConteudoForm({
   imageUrl?: string | null;
   galeria?: GaleriaItem[];
 }) {
+  const formId = useId();
   const [state, action, pending] = useActionState<ConteudoFormState, FormData>(
     salvarConteudo.bind(null, secao, id),
     null,
@@ -115,7 +117,7 @@ export function ConteudoForm({
 
   return (
     <div className="max-w-3xl">
-      <form action={action} key={state?.attempt ?? 0}>
+      <form id={formId} action={action} key={state?.attempt ?? 0}>
         <FormPendingOverlay />
         <FieldGroup>
           {text("titulo", "Título", { maxLength: 200, required: true })}
@@ -239,26 +241,27 @@ export function ConteudoForm({
             description: "Origem da informação: link ou referência em texto.",
           })}
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? "Salvando..." : "Salvar"}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href={admin}>Cancelar</Link>
-            </Button>
-          </div>
         </FieldGroup>
       </form>
-      {id ? (
-        <div className="mt-4">
-          <ConfirmButton
-            action={excluirConteudo.bind(null, secao, id)}
-            message="Excluir este conteúdo? Essa ação não pode ser desfeita."
-          >
-            Excluir
-          </ConfirmButton>
-        </div>
-      ) : null}
+      <FormAcoes
+        excluir={
+          id ? (
+            <ConfirmButton
+              action={excluirConteudo.bind(null, secao, id)}
+              message="Excluir este conteúdo? Essa ação não pode ser desfeita."
+            >
+              Excluir
+            </ConfirmButton>
+          ) : undefined
+        }
+      >
+        <Button type="submit" form={formId} disabled={pending}>
+          {pending ? "Salvando..." : "Salvar"}
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href={admin}>Cancelar</Link>
+        </Button>
+      </FormAcoes>
     </div>
   );
 }

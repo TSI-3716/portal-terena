@@ -24,7 +24,6 @@ export function SiteCard({
   href,
   hrefLabel = "Leia mais…",
   meta,
-  search,
   imageSrc,
   imageAlt = "",
   details,
@@ -34,7 +33,6 @@ export function SiteCard({
   href?: string;
   hrefLabel?: string;
   meta?: string;
-  search?: string;
   imageSrc?: string;
   imageAlt?: string;
   details?: ReactNode;
@@ -49,7 +47,7 @@ export function SiteCard({
   );
 
   return (
-    <Card className="h-full gap-4 overflow-hidden pt-0" data-search={search}>
+    <Card className="h-full gap-4 overflow-hidden pt-0">
       {imageSrc ? (
         <div className="relative aspect-[16/10] w-full shrink-0 bg-muted">
           <Image

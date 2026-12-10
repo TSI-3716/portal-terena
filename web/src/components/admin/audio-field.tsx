@@ -1,13 +1,20 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import { AudioPlayer } from "@/components/audio-player";
 import { avisarResultado } from "@/components/aviso";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { validateAudioFile } from "@/lib/storage";
 
-export function AudioField({ currentUrl }: { currentUrl?: string | null }) {
+export function AudioField({
+  name = "audio",
+  currentUrl,
+}: {
+  name?: string;
+  currentUrl?: string | null;
+}) {
   const [preview, setPreview] = useState(currentUrl ?? "");
   const [novo, setNovo] = useState(false);
 
@@ -38,13 +45,13 @@ export function AudioField({ currentUrl }: { currentUrl?: string | null }) {
 
   return (
     <Field>
-      <FieldLabel htmlFor="audio">Audiodescrição</FieldLabel>
-      {preview ? <audio controls preload="none" src={preview} className="w-full" /> : null}
-      <Input id="audio" name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" onChange={onChange} />
+      <FieldLabel htmlFor={name}>Audiodescrição</FieldLabel>
+      {preview ? <AudioPlayer src={preview} label="Prévia da audiodescrição" /> : null}
+      <Input id={name} name={name} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" onChange={onChange} />
       <FieldDescription>Opcional. MP3, M4A, WAV, OGG ou WebM, até 8 MB.</FieldDescription>
       {currentUrl && !novo ? (
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox name="audio_remover" value="on" />
+          <Checkbox name={`${name}_remover`} value="on" />
           Remover audiodescrição
         </label>
       ) : null}
