@@ -49,7 +49,8 @@ export default async function AldeiasPage({
         eyebrow="Território e comunidade"
         title="Nossas Aldeias"
         description="O povo Terena vive em diferentes aldeias localizadas em Mato Grosso do Sul. Conheça onde estamos."
-        imageSrc={staticImage("aldeias_hero")}
+        imageSrc={staticImage("aldeias_hero2")}
+        imageClassName="object-[center_20%]"
       />
       <Container className="pt-6">
         <AudioPlayer

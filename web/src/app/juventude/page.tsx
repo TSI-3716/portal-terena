@@ -26,7 +26,8 @@ export default async function JuventudePage({
         eyebrow="Protagonismo • aprendizado • participação"
         title="Juventude Terena"
         description="A força que mantém nossa cultura viva e constrói o futuro do nosso povo."
-        imageSrc={staticImage("juventude_hero")}
+        imageSrc={staticImage("juventude_hero2")}
+        imageClassName="object-[center_18%]"
       />
       <Listagem
         destaquesTitulo="Destaques da Juventude"

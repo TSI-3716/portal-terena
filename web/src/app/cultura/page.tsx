@@ -3,7 +3,7 @@ import { BookOpen, CalendarDays, Feather, Landmark, Languages, UsersRound } from
 import { BuscaForm } from "@/components/busca-form";
 import { ConteudoCard, escolherDestaques } from "@/components/conteudo-card";
 import { Hero } from "@/components/hero";
-import { Listagem, Vazio } from "@/components/listagem";
+import { Vazio } from "@/components/listagem";
 import { CardGrid } from "@/components/site-card";
 import { PageSection, SectionHeader } from "@/components/site-layout";
 import { Tile } from "@/components/tile";
@@ -37,7 +37,7 @@ export default async function CulturaPage({
         busca,
       })
     : [];
-  const destaques = filtrando ? [] : escolherDestaques(conteudos, 3);
+  const destaques = filtrando || !secao ? [] : escolherDestaques(conteudos, 3);
 
   return (
     <>
@@ -45,52 +45,66 @@ export default async function CulturaPage({
         eyebrow="Memória • língua • tradições"
         title="Cultura Terena"
         description="Nossa cultura é viva e se fortalece a cada geração. Conheça memória, história, língua, tradições e calendário cultural."
-        imageSrc={staticImage("cultura_hero")}
+        imageSrc={staticImage("cultura_hero2")}
       />
-      <Listagem
-        destaquesTitulo="Destaques da Cultura"
-        destaques={
-          secao && destaques.length > 0 ? (
+      <PageSection className="pb-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {(secao?.categorias ?? []).map((tipo) => {
+            const Icone = icones[tipo.slug ?? ""] ?? BookOpen;
+            return (
+              <Tile
+                key={tipo.id_tipo}
+                variant="square"
+                href={tipo.slug ? `/cultura/${tipo.slug}` : undefined}
+                icon={<Icone className="size-8" strokeWidth={1.75} />}
+                title={tipo.nome}
+              />
+            );
+          })}
+        </div>
+      </PageSection>
+      <PageSection className="pt-2">
+        <BuscaForm
+          action="/cultura"
+          q={busca}
+          label="Buscar na Cultura"
+          filtro={{
+            param: "categoria",
+            label: "Categoria",
+            value: filtroTipo?.slug ?? "",
+            allLabel: "Todas as categorias",
+            options: (secao?.categorias ?? []).map((tipo) => ({
+              value: tipo.slug ?? "",
+              label: tipo.nome,
+            })),
+          }}
+        />
+        {filtrando ? (
+          <div id="lista" className="scroll-mt-24">
+            <SectionHeader title="Resultado da consulta" />
+            {secao && conteudos.length > 0 ? (
+              <CardGrid>
+                {conteudos.map((item) => (
+                  <ConteudoCard key={item.id_conteudo} conteudo={item} secao={secao} slug="cultura" />
+                ))}
+              </CardGrid>
+            ) : (
+              <Vazio>Nenhum conteúdo encontrado. Tente outra palavra-chave.</Vazio>
+            )}
+          </div>
+        ) : destaques.length > 0 && secao ? (
+          <>
+            <SectionHeader title="Destaques da Cultura" />
             <CardGrid>
               {destaques.map((item) => (
                 <ConteudoCard key={item.id_conteudo} conteudo={item} secao={secao} slug="cultura" />
               ))}
             </CardGrid>
-          ) : undefined
-        }
-        titulo={filtrando ? "Resultado da consulta" : "Todos os conteúdos"}
-        busca={
-          <BuscaForm
-            action="/cultura"
-            q={busca}
-            label="Buscar na Cultura"
-            filtro={{
-              param: "categoria",
-              label: "Categoria",
-              value: filtroTipo?.slug ?? "",
-              allLabel: "Todas as categorias",
-              options: (secao?.categorias ?? []).map((tipo) => ({
-                value: tipo.slug ?? "",
-                label: tipo.nome,
-              })),
-            }}
-          />
-        }
-      >
-        {secao && conteudos.length > 0 ? (
-          <CardGrid>
-            {conteudos.map((item) => (
-              <ConteudoCard key={item.id_conteudo} conteudo={item} secao={secao} slug="cultura" />
-            ))}
-          </CardGrid>
+          </>
         ) : (
-          <Vazio>
-            {filtrando
-              ? "Nenhum conteúdo encontrado. Tente outra palavra-chave."
-              : "Os conteúdos da Cultura estão sendo cadastrados pela equipe. Volte em breve."}
-          </Vazio>
+          <Vazio>Os conteúdos da Cultura estão sendo cadastrados pela equipe. Volte em breve.</Vazio>
         )}
-      </Listagem>
+      </PageSection>
     </>
   );
 }
