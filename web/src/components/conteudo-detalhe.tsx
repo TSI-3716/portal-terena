@@ -11,19 +11,50 @@ import { fonteHref } from "@/lib/text";
 
 /** Valor da fonte: URL vira link externo; texto aparece como está. */
 export function FonteValor({ fonte }: { fonte: string }) {
-  const value = fonte.trim();
-  const href = fonteHref(value);
-  return href ? (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="break-all text-primary underline underline-offset-4"
-    >
-      {value}
-    </a>
-  ) : (
-    <>{value}</>
+  const itens = fonte
+    .split(/\s*;\s*|\s+(?=https?:\/\/)/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (itens.length <= 1) {
+    const value = fonte.trim();
+    const href = fonteHref(value);
+    return href ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="[overflow-wrap:anywhere] text-primary underline underline-offset-4"
+      >
+        {value}
+      </a>
+    ) : (
+      <span className="[overflow-wrap:anywhere]">{value}</span>
+    );
+  }
+
+  return (
+    <ul className="space-y-1.5">
+      {itens.map((item, index) => {
+        const href = fonteHref(item);
+        return (
+          <li key={index} className="[overflow-wrap:anywhere]">
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-4"
+              >
+                {item}
+              </a>
+            ) : (
+              item
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -115,7 +146,11 @@ export function ConteudoDetalhe({
           </h1>
           <AudioPlayer src={audio} />
           {meta ? <div className="text-sm text-muted-foreground">{meta}</div> : null}
-          {resumo ? <p className="text-lg leading-relaxed text-muted-foreground">{resumo}</p> : null}
+          {resumo ? (
+            <p className="text-justify text-lg leading-relaxed text-muted-foreground">
+              {resumo}
+            </p>
+          ) : null}
         </header>
         {imagem ? (
           <figure className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">
@@ -131,7 +166,9 @@ export function ConteudoDetalhe({
         ) : null}
         {info ? <div className="rounded-xl border bg-muted/40 p-4 text-sm">{info}</div> : null}
         {children ? (
-          <div className="whitespace-pre-wrap text-base leading-relaxed">{children}</div>
+          <div className="whitespace-pre-wrap text-justify text-base leading-relaxed">
+            {children}
+          </div>
         ) : null}
         <GaleriaPublica imagens={galeria} titulo={titulo} />
         <Fonte fonte={fonte} />

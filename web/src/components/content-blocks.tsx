@@ -39,7 +39,7 @@ export function ContentCard({
       {children ? (
         <CardContent
           className={cn(
-            "space-y-3 text-sm leading-relaxed text-muted-foreground",
+            "space-y-3 text-justify text-sm leading-relaxed text-muted-foreground",
             contentClassName
           )}
         >
@@ -55,11 +55,13 @@ export type InfoItem = { label: string; value: ReactNode };
 /** Lista "rótulo em destaque + valor" (".list-item" no HTML original). */
 export function InfoList({ items }: { items: readonly InfoItem[] }) {
   return (
-    <dl className="divide-y text-sm">
+    <dl className="divide-y text-left text-sm">
       {items.map((item, index) => (
         <div key={`${index}-${item.label}`} className="py-3 first:pt-0 last:pb-0">
           <dt className="mb-1 font-medium text-primary">{item.label}</dt>
-          <dd className="text-muted-foreground">{item.value}</dd>
+          <dd className="[overflow-wrap:anywhere] text-muted-foreground">
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -79,7 +81,7 @@ export function Notice({
   return (
     <div
       className={cn(
-        "my-4 border-l-4 border-brown bg-[#fbf6ef] px-[18px] py-[15px] text-sm leading-relaxed",
+        "my-4 border-l-4 border-brown bg-[#fbf6ef] px-[18px] py-[15px] text-justify text-sm leading-relaxed",
         className
       )}
     >
@@ -101,7 +103,7 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
               <p className="text-xs font-extrabold tracking-wide text-brown uppercase">
                 {step.label}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-justify text-sm text-muted-foreground">
                 {step.description}
               </p>
             </CardContent>

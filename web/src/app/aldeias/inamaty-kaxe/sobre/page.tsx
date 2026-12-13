@@ -30,18 +30,26 @@ export default async function InamatySobrePage() {
       />
       <PageSection contained={false} className="pt-4">
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <ContentCard title="Um lugar de convivência e identidade">
+        <ContentCard title="Um lugar de convivência e identidade">
             {aldeia?.descricao ? (
-              <p className="whitespace-pre-wrap">{aldeia.descricao}</p>
+              <div className="space-y-3 text-justify">
+                {aldeia.descricao
+                  .split(/\n+/)
+                  .map((paragrafo) => paragrafo.trim())
+                  .filter(Boolean)
+                  .map((paragrafo, index) => (
+                    <p key={index}>{paragrafo}</p>
+                  ))}
+              </div>
             ) : (
-              <p>
+              <p className="text-justify">
                 A história da Inamaty Kaxé é contada a partir da relação entre
                 território, comunidade e cultura. O cotidiano reúne famílias,
                 práticas comunitárias, educação e a transmissão de conhecimentos
                 entre gerações.
               </p>
             )}
-            <p>
+            <p className="text-justify">
               Este espaço apresenta informações básicas para que visitantes
               conheçam a aldeia e encontrem os conteúdos específicos nas demais
               seções do portal.
