@@ -82,7 +82,7 @@ export default async function InamatyHomePage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-primary">Sobre a comunidade</CardTitle>
-              <CardDescription>
+              <CardDescription className="text-justify">
                 A Inamaty Kaxé é apresentada neste portal como um espaço de
                 convivência, memória, cultura e participação comunitária. Aqui,
                 diferentes gerações compartilham conhecimentos, fortalecem

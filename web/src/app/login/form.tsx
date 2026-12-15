@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useActionState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { login } from "@/app/login/actions";
 import { useAvisoDeFormulario } from "@/components/aviso";
 import { Button } from "@/components/ui/button";
@@ -16,29 +16,39 @@ export function LoginForm() {
 
   return (
     <form action={action} key={state?.attempt ?? 0}>
-      <FieldGroup>
+      <FieldGroup className="gap-4">
         <Field>
-          <FieldLabel htmlFor="email">E-mail</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="seu@email.com"
-            defaultValue={state?.email ?? ""}
-            required
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="senha">Senha</FieldLabel>
+          <FieldLabel htmlFor="email" className="sr-only">
+            E-mail
+          </FieldLabel>
           <div className="relative">
+            <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="E-mail"
+              className="h-11 rounded-lg border-transparent bg-muted/70 pl-10 focus-visible:border-primary/40 focus-visible:bg-white"
+              defaultValue={state?.email ?? ""}
+              required
+            />
+          </div>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="senha" className="sr-only">
+            Senha
+          </FieldLabel>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="senha"
               name="senha"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Sua senha"
-              className="pr-9"
+              placeholder="Senha"
+              className="h-11 rounded-lg border-transparent bg-muted/70 pr-10 pl-10 focus-visible:border-primary/40 focus-visible:bg-white"
               defaultValue={state?.senha ?? ""}
               required
             />
@@ -46,17 +56,24 @@ export function LoginForm() {
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-0 top-0 h-full"
+              className="absolute top-1/2 right-1 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               onClick={() => setShowPassword((v) => !v)}
             >
-              {showPassword ? <EyeOff /> : <Eye />}
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </Button>
           </div>
         </Field>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Entrando..." : "Entrar"}
-        </Button>
+
+        <div className="pt-2 text-center">
+          <Button
+            type="submit"
+            disabled={pending}
+            className="h-11 min-w-44 rounded-full px-10 text-xs font-semibold tracking-wider uppercase"
+          >
+            {pending ? "Entrando..." : "Entrar"}
+          </Button>
+        </div>
       </FieldGroup>
     </form>
   );
