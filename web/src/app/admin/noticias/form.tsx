@@ -223,7 +223,7 @@ export function NoticiaForm({
               id="fonte"
               name="fonte"
               value={values.fonte}
-              maxLength={500}
+              maxLength={1000}
               placeholder="https://... ou nome do veículo / pessoa entrevistada"
               aria-invalid={Boolean(errors.fonte)}
               onChange={(event) => change("fonte", event.target.value)}

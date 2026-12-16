@@ -107,7 +107,7 @@ export const noticiaStatusLabel = {
 const fonteSchema = z
   .string()
   .trim()
-  .max(500, "Use no máximo 500 caracteres");
+  .max(1000, "Use no máximo 1000 caracteres");
 
 const idListaSchema = z.array(z.string().regex(/^[1-9]\d*$/, "Aldeia inválida"));
 
