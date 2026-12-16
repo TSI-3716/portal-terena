@@ -9,14 +9,18 @@ import {
 } from "@/components/ui/card";
 import { adminSections } from "@/lib/admin";
 import { contarMensagensNaoLidas } from "@/lib/contato";
+import { createClient } from "@/lib/supabase";
 
 export default async function AdminPage() {
   const naoLidas = await contarMensagensNaoLidas();
+  
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
   return (
     <>
       <PageHeading
-        title="Administração"
+        title={'Bem vindo! ' + (user?.email ?? "")}
         description="Gerencie os conteúdos publicados no portal."
       />
       <div className="grid gap-4 sm:grid-cols-2">
