@@ -267,7 +267,7 @@ export const resources: readonly ResourceDef[] = [
     title: "Tipos de conteúdo",
     newLabel: "Novo tipo",
     editLabel: "Editar tipo",
-    listSelect: "*, pai:tipo_conteudo!fk_tipo_conteudo_pai(nome)",
+    listSelect: "*, pai:tipo_conteudo!id_tipo_pai(nome)",
     orderBy: { column: "nome", ascending: true },
     inUseMessage:
       "Este tipo tem conteúdos ou subcategorias vinculados. Mova ou exclua esses itens antes.",
