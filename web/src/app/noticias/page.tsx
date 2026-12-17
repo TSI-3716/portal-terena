@@ -32,7 +32,7 @@ export default async function NoticiasPage({
         eyebrow="Informação e comunidade"
         title="Notícias"
         description="Acompanhe as notícias do povo Terena, informações, cultura e acontecimentos das aldeias e de Mato Grosso do Sul."
-        imageSrc={staticImage("noticias_hero")}
+        imageSrc={staticImage("Noticias")}
       />
       {destaques.length > 0 ? (
         <PageSection>

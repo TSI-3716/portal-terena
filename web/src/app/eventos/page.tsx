@@ -33,7 +33,7 @@ export default async function EventosPage({
         eyebrow="Encontros • feiras • celebrações"
         title="Eventos"
         description="Feiras, oficinas, encontros e celebrações do povo Terena."
-        imageSrc={staticImage("eventos_hero")}
+        imageSrc={staticImage("Eventos")}
       />
       <Listagem
         destaquesTitulo="Eventos em destaque"
