@@ -41,8 +41,8 @@ export const imageNames = [
   "projetos_2",
   "projetos_3",
   "projetos_hero2",
-  "Eventos",
   "Noticias",
+  "Eventos",
 ] as const;
 
 export type ImageName = (typeof imageNames)[number];
